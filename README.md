@@ -1,5 +1,7 @@
 # MultiHockey-Learning
 
+![キービジュアル](./images/key-visual.png)
+
 ## 概要
 
 このリポジトリは、ソフトウェア設計を学ぶための勉強会向けプロジェクトです。
