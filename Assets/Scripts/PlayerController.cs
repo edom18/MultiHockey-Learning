@@ -71,6 +71,8 @@ public class PlayerController : MonoBehaviour
         {
             if (_playerInput.PlayerPosition == PlayerPosition.Hidari)
             {
+                transform.position += _moveVelocity * _playerInput.MoveSpeed * Time.deltaTime;
+
                 if (transform.position.z <= 1.8f)
                 {
                     transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
@@ -83,6 +85,8 @@ public class PlayerController : MonoBehaviour
             }
             else if (_playerInput.PlayerPosition == PlayerPosition.Migi)
             {
+                transform.position += _moveVelocity * _playerInput.MoveSpeed * Time.deltaTime;
+
                 if (transform.position.z <= 1.8f)
                 {
                     transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
