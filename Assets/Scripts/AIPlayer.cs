@@ -6,56 +6,57 @@ public class AIPlayer : MonoBehaviour, IPlayer
 {
     [SerializeField] private PlayerPosition playerPosition;
     [SerializeField] private MoveType moveType;
+
     public PlayerPosition PlayerPosition
     {
         get => playerPosition;
         set => playerPosition = value;
     }
+
     public MoveType MoveType
     {
         get => moveType;
         set => moveType = value;
     }
-    
+
     public Action<Vector3> OnMove { get; set; }
     public Action OnAttack { get; set; }
     public bool IsAttackMode { get; set; }
     public float MoveSpeed { get; set; } = 5f;
 
-
     public GameObject player;
-    List<GameObject> ball_list;
-    float distination = 5;
+    private List<GameObject> _ballList;
+    private float _destination = 5;
 
     private void Start()
     {
-        ball_list = new List<GameObject>();
+        _ballList = new List<GameObject>();
     }
 
     private void Update()
     {
-        float min_time = 9999;
-        distination = 5;
+        float minTime = 9999;
+        _destination = 5;
         if (Score.GAME || player != null)
         {
-            if (ball_list.Count != 0)
+            if (_ballList.Count != 0)
             {
                 float distance = 0;
                 if (MoveType == MoveType.Yoko && PlayerPosition == PlayerPosition.Oku)
                 {
-                    foreach (GameObject ball in ball_list)
+                    foreach (var ball in _ballList)
                     {
                         distance = Abs(ball.transform.position.z - player.transform.position.z);
-                        Rigidbody rb = ball.GetComponent<Rigidbody>();
-                        float v = rb.linearVelocity.z;
-                        float time = Abs(distance / v);
+                        var rb = ball.GetComponent<Rigidbody>();
+                        var v = rb.linearVelocity.z;
+                        var time = Abs(distance / v);
                         if (v > 0)
                         {
-                            if (time < min_time)
+                            if (time < minTime)
                             {
-                                float tmp = ball.transform.position.x + rb.linearVelocity.x * time;
+                                var tmp = ball.transform.position.x + rb.linearVelocity.x * time;
 
-                                if ((-0.5f < tmp && tmp < 0.5f) || (9.5f < tmp && tmp < 10.5f))
+                                if (tmp is > -0.5f and < 0.5f || tmp is > 9.5f and < 10.5f)
                                 {
                                     //壁に当たる
                                 }
@@ -64,41 +65,41 @@ public class AIPlayer : MonoBehaviour, IPlayer
                                     if (time > 2.2f)
                                     {
                                     }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.x) / MoveSpeed))
+                                    else if (time + 0.2f < Abs(tmp - player.transform.position.x) / MoveSpeed)
                                     {
                                         //追いつかない
                                         if (!IsAttackMode)
                                         {
-                                            distination = tmp;
-                                            min_time = time;
+                                            _destination = tmp;
+                                            minTime = time;
                                         }
                                     }
                                     else
                                     {
-                                        distination = tmp;
-                                        min_time = time;
+                                        _destination = tmp;
+                                        minTime = time;
                                     }
                                 }
                             }
                         }
 
-                        if (distination > 10.0f)
+                        if (_destination > 10.0f)
                         {
-                            float sa = distination - 10.0f;
-                            distination = 10.0f - sa;
+                            var sa = _destination - 10.0f;
+                            _destination = 10.0f - sa;
                         }
-                        else if (distination < 0)
+                        else if (_destination < 0)
                         {
-                            float sa = 0 - distination;
-                            distination = 0 + sa;
+                            var sa = 0 - _destination;
+                            _destination = 0 + sa;
                         }
                     }
 
-                    if (Abs(player.transform.position.x - distination) < 0.15f)
+                    if (Abs(player.transform.position.x - _destination) < 0.15f)
                     {
                         Stop();
                     }
-                    else if (player.transform.position.x <= distination)
+                    else if (player.transform.position.x <= _destination)
                     {
                         MoveRight();
                     }
@@ -109,17 +110,18 @@ public class AIPlayer : MonoBehaviour, IPlayer
                 }
                 else if (MoveType == MoveType.Tate)
                 {
-                    foreach (GameObject ball in ball_list)
+                    foreach (var ball in _ballList)
                     {
                         distance = Abs(ball.transform.position.x - player.transform.position.x);
-                        Rigidbody rb = ball.GetComponent<Rigidbody>();
-                        float v = rb.linearVelocity.x;
-                        float time = Abs(distance / v);
-                        if ((v < 0 && PlayerPosition == PlayerPosition.Hidari) || (v > 0 && PlayerPosition == PlayerPosition.Migi))
+                        var rb = ball.GetComponent<Rigidbody>();
+                        var v = rb.linearVelocity.x;
+                        var time = Abs(distance / v);
+                        if ((v < 0 && PlayerPosition == PlayerPosition.Hidari) ||
+                            (v > 0 && PlayerPosition == PlayerPosition.Migi))
                         {
-                            if (time < min_time)
+                            if (time < minTime)
                             {
-                                float tmp = ball.transform.position.z + rb.linearVelocity.z * time;
+                                var tmp = ball.transform.position.z + rb.linearVelocity.z * time;
 
                                 if ((-0.5f < tmp && tmp < 0.5f) || (9.5f < tmp && tmp < 10.5f))
                                 {
@@ -130,41 +132,41 @@ public class AIPlayer : MonoBehaviour, IPlayer
                                     if (time > 2.2f)
                                     {
                                     }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.z) / MoveSpeed))
+                                    else if (time + 0.2f < Abs(tmp - player.transform.position.z) / MoveSpeed)
                                     {
                                         //追いつかない
                                         if (!IsAttackMode)
                                         {
-                                            distination = tmp;
-                                            min_time = time;
+                                            _destination = tmp;
+                                            minTime = time;
                                         }
                                     }
                                     else
                                     {
-                                        distination = tmp;
-                                        min_time = time;
+                                        _destination = tmp;
+                                        minTime = time;
                                     }
                                 }
                             }
                         }
 
-                        if (distination > 10.0f)
+                        if (_destination > 10.0f)
                         {
-                            float sa = distination - 10.0f;
-                            distination = 10.0f - sa;
+                            var sa = _destination - 10.0f;
+                            _destination = 10.0f - sa;
                         }
-                        else if (distination < 0)
+                        else if (_destination < 0)
                         {
-                            float sa = 0 - distination;
-                            distination = 0 + sa;
+                            var sa = 0 - _destination;
+                            _destination = 0 + sa;
                         }
                     }
 
-                    if (Abs(player.transform.position.z - distination) < 0.15f)
+                    if (Abs(player.transform.position.z - _destination) < 0.15f)
                     {
                         Stop();
                     }
-                    else if (player.transform.position.z <= distination)
+                    else if (player.transform.position.z <= _destination)
                     {
                         if (PlayerPosition == PlayerPosition.Hidari)
                         {
@@ -193,12 +195,12 @@ public class AIPlayer : MonoBehaviour, IPlayer
 
     public void Add(GameObject ball)
     {
-        ball_list.Add(ball);
+        _ballList.Add(ball);
     }
 
     public void Remove(GameObject ball)
     {
-        ball_list.Remove(ball);
+        _ballList.Remove(ball);
     }
 
     private float Abs(float n)
@@ -207,6 +209,7 @@ public class AIPlayer : MonoBehaviour, IPlayer
         {
             return -n;
         }
+
         return n;
     }
 
