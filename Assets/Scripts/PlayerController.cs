@@ -250,10 +250,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
         // クールダウン中に呼ばれた場合のガード
         if (_attackCoolTimer.IsCooling) return;
 
-        // source.clip = clip[1];
-        // source.Play();
-        // attackmode = true;
-
         _ = _attackSkill.AttackAsync();
 
         _readyColorObject.SetActive(false);
