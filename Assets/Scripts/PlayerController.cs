@@ -13,8 +13,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
     public bool attackmode = false;
     float timer = 0;
     AttackScript attackscript;
-    public AudioClip[] clip;
-    AudioSource source;
     public GameObject color;
     public GameObject skill;
 
@@ -26,7 +24,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private void Start()
     {
         attackscript = child.GetComponent<AttackScript>();
-        source = GetComponent<AudioSource>();
     }
 
     private void Update()
@@ -201,15 +198,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
         // color.SetActive((timer <= 0));
         // attack = false;
     }
-
-    // private void OnCollisionEnter(Collision col)
-    // {
-    //     if (col.gameObject.tag == "Ball")
-    //     {
-    //         source.clip = clip[0];
-    //         source.Play();
-    //     }
-    // }
 
     #endregion ### MonoBehaviour Events ###
 
