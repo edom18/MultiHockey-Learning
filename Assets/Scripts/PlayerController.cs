@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityStandardAssets.CrossPlatformInput;
 
 public class PlayerController : MonoBehaviour
@@ -17,12 +18,29 @@ public class PlayerController : MonoBehaviour
     public GameObject color;
     public GameObject skill;
 
+    private Vector3 _moveVelocity;
+
     void Start()
     {
         attackscript = child.GetComponent<AttackScript>();
         source = GetComponent<AudioSource>();
     }
 
+    public void OnMove(InputAction.CallbackContext context)
+    {
+        var axis = context.ReadValue<Vector2>();
+        
+        _moveVelocity = new Vector3(axis.x, 0, 0);
+    }
+    
+    public void OnAttack(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            attack = true;
+        }
+    }
+    
     void Update()
     {
         if (isAI)
@@ -35,12 +53,6 @@ public class PlayerController : MonoBehaviour
                 left = Input.GetKey("a");
                 right = Input.GetKey("d");
                 attack = Input.GetKeyDown("w");
-            }
-            else if (player_mode == 1)
-            {
-                left = Input.GetKey("left");
-                right = Input.GetKey("right");
-                attack = Input.GetKeyDown(KeyCode.Space);
             }
             else if (player_mode == 3)
             {
@@ -75,17 +87,7 @@ public class PlayerController : MonoBehaviour
         {
             if (player_mode == 1 || isAI || player_mode == 5 || player_mode == 2)
             {
-                if (left && right)
-                {
-                }
-                else if (left)
-                {
-                    transform.position += Vector3.right * -speed * Time.deltaTime;
-                }
-                else if (right)
-                {
-                    transform.position += Vector3.right * speed * Time.deltaTime;
-                }
+                transform.position += _moveVelocity * speed * Time.deltaTime;
 
                 if (transform.position.x <= 1.8f)
                 {
@@ -149,7 +151,7 @@ public class PlayerController : MonoBehaviour
                 }
             }
         }
-
+        
         if (attack && timer <= 0)
         {
             source.clip = clip[1];
