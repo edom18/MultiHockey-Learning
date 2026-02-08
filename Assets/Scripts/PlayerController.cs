@@ -29,16 +29,25 @@ public class PlayerController : MonoBehaviour
     public void OnMove(InputAction.CallbackContext context)
     {
         var axis = context.ReadValue<Vector2>();
-        
-        _moveVelocity = new Vector3(axis.x, 0, 0);
+        OnMove(new Vector3(axis.x, 0, 0));
+    }
+
+    public void OnMove(Vector3 input)
+    {
+        _moveVelocity = input;
     }
     
     public void OnAttack(InputAction.CallbackContext context)
     {
         if (context.performed)
         {
-            attack = true;
+            Attack();
         }
+    }
+
+    public void Attack()
+    {
+        attack = true;
     }
     
     void Update()

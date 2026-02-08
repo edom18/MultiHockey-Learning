@@ -194,19 +194,16 @@ public class AIScript : MonoBehaviour
 
     private void MoveLeft()
     {
-        script.left = true;
-        script.right = false;
+        script.OnMove(new Vector3(-1f, 0, 0));
     }
 
     private void MoveRight()
     {
-        script.left = false;
-        script.right = true;
+        script.OnMove(new Vector3(1f, 0, 0));
     }
 
     private void Stop()
     {
-        script.left = true;
-        script.right = true;
+        script.OnMove(Vector3.zero);
     }
 }
