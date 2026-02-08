@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerController : MonoBehaviour, IPlayerController
 {
@@ -63,22 +62,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private void TryPerformAttack()
     {
         _ = _attackSkill.AttackAsync();
-    }
-
-    public void PushAttack()
-    {
-        // if (isAI)
-        // {
-        //     attack = true;
-        // }
-    }
-
-    public void NoAttack()
-    {
-        // if (isAI)
-        // {
-        //     attack = false;
-        // }
     }
 
     #region ### IPlayerController Interface ###

@@ -1,8 +1,11 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class AiPlayer : MonoBehaviour, IPlayerController
 {
+    [SerializeField] private AttackSkill _attackSkill;
+
     private List<GameObject> _ballList;
     private IMallet _currentMallet;
 
@@ -22,6 +25,18 @@ public class AiPlayer : MonoBehaviour, IPlayerController
         // NOTE: 移動方向については Mallet 側で吸収する予定
         // if (script.yoko && script.player_mode == 2)
         UpdateAiLogic();
+    }
+
+    private void OnCollisionEnter(Collision other)
+    {
+        Debug.Log(other.gameObject.name);
+        
+        // ぶつかったのがボールだった場合は、無条件にスキルを使う
+        if (other.gameObject.CompareTag("Ball"))
+        {
+            // スキルは、クールダウン中は使えないので安全に呼び出せる
+            _ = _attackSkill.AttackAsync();
+        }
     }
 
     #endregion ### MonoBehaviour Events ###
@@ -52,7 +67,7 @@ public class AiPlayer : MonoBehaviour, IPlayerController
             {
                 // 予測到達時間
                 float estimateReachedTime = Mathf.Abs(distance / velocityZ);
-                
+
                 // 一番早く到達するボールを判別
                 if (estimateReachedTime < minTime)
                 {
@@ -61,7 +76,7 @@ public class AiPlayer : MonoBehaviour, IPlayerController
 
                     // 壁にぶつかるかをチェック
                     bool willHitWall = (-0.5f < estimateReachedPosition && estimateReachedPosition < 0.5f) ||
-                                        (9.5f < estimateReachedPosition && estimateReachedPosition < 10.5f);
+                                       (9.5f < estimateReachedPosition && estimateReachedPosition < 10.5f);
                     if (!willHitWall)
                     {
                         // NOTE: 処理意図が不明かつ、なにもしていないのでコメントアウトしておく
@@ -75,7 +90,7 @@ public class AiPlayer : MonoBehaviour, IPlayerController
                             // 追いつかない
                             distination = estimateReachedPosition;
                             minTime = estimateReachedTime;
-                            
+
                             // NOTE: AI は Attack しない？　ので意図が不明
                             //       そのため、判定処理をせずダイレクトに値を格納する
                             // if (!player.GetComponent<PlayerController>().attackmode)
@@ -110,7 +125,7 @@ public class AiPlayer : MonoBehaviour, IPlayerController
         {
             return;
         }
-        
+
         // 予測位置より左側にいる場合は右に移動
         if (transform.position.x <= distination)
         {
