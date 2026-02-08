@@ -15,12 +15,15 @@ public class PlayerController : MonoBehaviour
     private IPlayer _playerInput;
     private Vector3 _moveVelocity;
 
-    private void Start()
+    private void Awake()
     {
         _attackScript = child.GetComponent<AttackScript>();
         _source = GetComponent<AudioSource>();
         _playerInput = playerProvider.GetComponent<IPlayer>();
+    }
 
+    private void OnEnable()
+    {
         _playerInput.OnMove += HandleMove;
         _playerInput.OnAttack += HandleAttack;
     }
