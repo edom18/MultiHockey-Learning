@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class PlayerController : MonoBehaviour, IPlayerController
 {
@@ -6,9 +7,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
     public bool yoko = true; //trueなら横の動き,falseなら縦の動き
     public float speed = 5.0f;
     public bool attackmode = false;
-    // public GameObject color;
 
     [SerializeField] private AttackSkill _attackSkill;
+    [SerializeField] private GameObject _readyColorObject;
 
     private IMallet _currentMallet;
     private AttackCoolTimer _attackCoolTimer = new();
@@ -19,33 +20,52 @@ public class PlayerController : MonoBehaviour, IPlayerController
     /// </summary>
     private class AttackCoolTimer
     {
+        public event Action OnReadyEvent;
+
         private readonly float _coolTime = 5f;
         private float _leftTime;
+        private bool _isReady = false;
 
         public bool IsCooling => _leftTime > 0;
 
         public AttackCoolTimer(float coolTime = 5f)
         {
             _coolTime = coolTime;
-            _leftTime = 0;
+            _leftTime = coolTime;
         }
 
         public void Reset()
         {
             _leftTime = _coolTime;
+            _isReady = false;
         }
 
         public void Update(float deltaTime)
         {
+            if (_isReady) return;
+
             _leftTime -= deltaTime;
             if (_leftTime < 0)
             {
                 _leftTime = 0;
+                _isReady = true;
+                OnReadyEvent?.Invoke();
             }
         }
     }
 
     #region ### MonoBehaviour Events ###
+
+    private void Awake()
+    {
+        _attackCoolTimer.OnReadyEvent += HandleTimerReady;
+        _readyColorObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        _attackCoolTimer.OnReadyEvent -= HandleTimerReady;
+    }
 
     private void Update()
     {
@@ -192,6 +212,11 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     #endregion ### MonoBehaviour Events ###
 
+    private void HandleTimerReady()
+    {
+        _readyColorObject.SetActive(true);
+    }
+
     /// <summary>
     /// ユーザ操作に応じて移動を実行
     /// </summary>
@@ -221,13 +246,15 @@ public class PlayerController : MonoBehaviour, IPlayerController
     {
         // クールダウン中に呼ばれた場合のガード
         if (_attackCoolTimer.IsCooling) return;
-        
+
         // source.clip = clip[1];
         // source.Play();
         // attackmode = true;
-        
+
         _ = _attackSkill.AttackAsync();
-        
+
+        _readyColorObject.SetActive(false);
+
         _attackCoolTimer.Reset();
     }
 
