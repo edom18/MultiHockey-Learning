@@ -8,13 +8,15 @@ public class AIScript : MonoBehaviour
     List<GameObject> ball_list;
     float distination = 5;
 
-    void Start()
+    #region ### MonoBehaviour Events ###
+
+    private void Start()
     {
         ball_list = new List<GameObject>();
         script = player.GetComponent<PlayerController>();
     }
 
-    void Update()
+    private void Update()
     {
         float min_time = 9999;
         distination = 5;
@@ -172,6 +174,8 @@ public class AIScript : MonoBehaviour
             }
         }
     }
+
+    #endregion ### MonoBehaviour Events ###
 
     public void Add(GameObject ball)
     {

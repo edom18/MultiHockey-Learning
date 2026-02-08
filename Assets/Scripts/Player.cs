@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.Assertions;
 
+/// <summary>
+/// ホッケーのプレイヤーを表すクラス
+/// 人間のプレイヤーと AI プレイヤーは区別しない。Mallet を操作する概念として実装
+/// </summary>
 public class Player : MonoBehaviour
 {
     [SerializeField] private GameObject _malletObject;

@@ -4,14 +4,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
 {
     public int player_mode; // 1は手前,2は奥,3は左側,4は右側
     public bool yoko = true; //trueなら横の動き,falseなら縦の動き
-    // public bool isAI; //AIを使用するかどうか
-    // public GameObject child;
     public float speed = 5.0f;
-    // public bool attack;
     public bool attackmode = false;
-    // AttackSkill attackscript;
     // public GameObject color;
-    // public GameObject skill;
 
     [SerializeField] private AttackSkill _attackSkill;
 
@@ -51,11 +46,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
     }
 
     #region ### MonoBehaviour Events ###
-
-    private void Start()
-    {
-        // attackscript = child.GetComponent<AttackSkill>();
-    }
 
     private void Update()
     {
@@ -197,45 +187,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
         //     }
         // }
 
-
-        // アタックスキルを使用
-        // if (attack && timer <= 0)
-        // {
-        //     source.clip = clip[1];
-        //     source.Play();
-        //     attackmode = true;
-        //     attack = false;
-        //     timer = 5.0f;
-        // }
-        //
-        // if (timer >= 0)
-        // {
-        //     timer -= Time.deltaTime;
-        // }
-        
-        // アタックスキルが実行されていたらフラグを戻す
-        // if (attackmode)
-        // {
-        //     if (timer <= 0)
-        //     {
-        //         attackmode = false;
-        //     }
-        // }
-        
-        // スキルエフェクトの発動
-        // if (timer > 4.5f && timer <= 5)
-        // {
-        //     skill.SetActive(true);
-        //     attackscript.attackmode = true;
-        // }
-        // else
-        // {
-        //     skill.SetActive(false);
-        //     attackscript.attackmode = false;
-        // }
-        
         // color.SetActive((timer <= 0));
-        // attack = false;
     }
 
     #endregion ### MonoBehaviour Events ###

@@ -1,9 +1,14 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
+/// <summary>
+/// アタックスキル
+///
+/// アタック中にボールに接触した場合に力を増幅して与える
+/// </summary>
 public class AttackSkill : MonoBehaviour
 {
     [SerializeField, Tooltip("攻撃スキル有効期間")] private float _attackDuration = 0.5f;
+    [SerializeField] private float _attackPower = 9f;
     [SerializeField] private GameObject _skillEffect;
 
     private bool _attackMode;
@@ -49,14 +54,6 @@ public class AttackSkill : MonoBehaviour
     {
         Rigidbody ball_rb = ball.GetComponent<Rigidbody>();
         Vector3 v = (ball.transform.position - transform.position).normalized;
-        ball_rb.linearVelocity = v * 9.0f;
+        ball_rb.linearVelocity = v * _attackPower;
     }
-
-    // public void Touch()
-    // {
-    //     if (SceneManager.GetActiveScene().name != "Easy_1" && SceneManager.GetActiveScene().name != "Easy_1_4")
-    //     {
-    //         player.SendMessage("PushAttack");
-    //     }
-    // }
 }

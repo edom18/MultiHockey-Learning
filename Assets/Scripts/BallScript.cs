@@ -2,27 +2,19 @@
 
 public class BallScript : MonoBehaviour
 {
-    // Rigidbody rb;
-    private AudioSource source;
+    private AudioSource _source;
+    
     public AudioClip clip;
+
+    #region ### MonoBehaviour Events ###
 
     private void Start()
     {
-        // rb = GetComponent<Rigidbody>();
-        source = GetComponent<AudioSource>();
-        source.clip = clip;
+        _source = GetComponent<AudioSource>();
+        _source.clip = clip;
     }
 
-    // void OnTriggerStay(Collider col)
-    // {
-    //     if (col.gameObject.tag == "Attack")
-    //     {
-    //         // col.gameObject.SendMessage("Shot", this.gameObject);
-    //         // col.gameObject.SendMessage("Touch");
-    //     }
-    // }
-
-    void OnTriggerEnter(Collider col)
+    private void OnTriggerEnter(Collider col)
     {
         if (col.gameObject.tag == "AI")
         {
@@ -58,11 +50,13 @@ public class BallScript : MonoBehaviour
         }
     }
 
-    void OnCollisionEnter(Collision col)
+    private void OnCollisionEnter(Collision col)
     {
         if (col.gameObject.CompareTag("Ball"))
         {
-            source.Play();
+            _source.Play();
         }
     }
+
+    #endregion ### MonoBehaviour Events ###
 }
