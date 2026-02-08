@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour, IPlayerController
 {
-    public int player_mode; // 1は手前,2は奥,3は左側,4は右側
-    public bool yoko = true; //trueなら横の動き,falseなら縦の動き
-    public float speed = 5.0f;
-    public bool attackmode = false;
+    // public int player_mode; // 1は手前,2は奥,3は左側,4は右側
+    // public bool yoko = true; //trueなら横の動き,falseなら縦の動き
+    // public bool attackmode = false;
 
+    [SerializeField] private float _speed = 5.0f;
     [SerializeField] private AttackSkill _attackSkill;
     [SerializeField] private GameObject _readyColorObject;
 
@@ -212,6 +212,10 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     #endregion ### MonoBehaviour Events ###
 
+    /// <summary>
+    /// クールダウンタイマーのイベントハンドラ
+    /// クールダウンが終了 = スキル使用可能とする
+    /// </summary>
     private void HandleTimerReady()
     {
         _readyColorObject.SetActive(true);
@@ -235,7 +239,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
         }
 
         int dir = left ? -1 : 1;
-        power = (Vector3.right * dir) * (speed * Time.deltaTime);
+        power = (Vector3.right * dir) * (_speed * Time.deltaTime);
         return true;
     }
 
