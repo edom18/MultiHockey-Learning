@@ -14,42 +14,6 @@ public class BallScript : MonoBehaviour
         _source.clip = clip;
     }
 
-    private void OnTriggerEnter(Collider col)
-    {
-        if (col.gameObject.tag == "AI")
-        {
-            col.gameObject.SendMessage("Add", this.gameObject);
-        }
-
-        if (col.gameObject.tag == "AI3")
-        {
-            col.gameObject.SendMessage("Add", this.gameObject);
-        }
-
-        if (col.gameObject.tag == "AI4")
-        {
-            col.gameObject.SendMessage("Add", this.gameObject);
-        }
-    }
-
-    void OnTriggerExit(Collider col)
-    {
-        if (col.gameObject.CompareTag("AI"))
-        {
-            col.gameObject.SendMessage("Remove", this.gameObject);
-        }
-
-        if (col.gameObject.tag == "AI3")
-        {
-            col.gameObject.SendMessage("Remove", this.gameObject);
-        }
-
-        if (col.gameObject.tag == "AI4")
-        {
-            col.gameObject.SendMessage("Remove", this.gameObject);
-        }
-    }
-
     private void OnCollisionEnter(Collision col)
     {
         if (col.gameObject.CompareTag("Ball"))

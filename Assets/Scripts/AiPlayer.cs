@@ -3,12 +3,7 @@ using System.Collections.Generic;
 
 public class AiPlayer : MonoBehaviour, IPlayerController
 {
-    public GameObject player;
-
-    private PlayerController script;
     private List<GameObject> _ballList;
-    private float _distination = 5;
-
     private IMallet _currentMallet;
 
     #region ### MonoBehaviour Events ###
@@ -16,168 +11,17 @@ public class AiPlayer : MonoBehaviour, IPlayerController
     private void Start()
     {
         _ballList = new();
-        script = player.GetComponent<PlayerController>();
     }
 
     private void Update()
     {
-        float minTime = 9999;
-        
-        _distination = 5;
-        
-        if (Score.GAME || player != null)
-        {
-            if (_ballList.Count != 0)
-            {
-                float distance = 0;
-                if (script.yoko && script.player_mode == 2)
-                {
-                    foreach (GameObject ball in _ballList)
-                    {
-                        distance = Abs(ball.transform.position.z - player.transform.position.z);
-                        Rigidbody rb = ball.GetComponent<Rigidbody>();
-                        float v = rb.linearVelocity.z;
-                        float time = Abs(distance / v);
-                        if (v > 0)
-                        {
-                            if (time < minTime)
-                            {
-                                float tmp = ball.transform.position.x + rb.linearVelocity.x * time;
+        // ガード節
+        if (!Score.GAME) return;
+        if (_ballList.Count == 0) return;
 
-                                if ((-0.5f < tmp && tmp < 0.5f) || (9.5f < tmp && tmp < 10.5f))
-                                {
-                                    //壁に当たる
-                                }
-                                else
-                                {
-                                    if (time > 2.2f)
-                                    {
-                                    }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.x) / script._speed))
-                                    {
-                                        //追いつかない
-                                        if (!player.GetComponent<PlayerController>().attackmode)
-                                        {
-                                            _distination = tmp;
-                                            minTime = time;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        _distination = tmp;
-                                        minTime = time;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (_distination > 10.0f)
-                        {
-                            float sa = _distination - 10.0f;
-                            _distination = 10.0f - sa;
-                        }
-                        else if (_distination < 0)
-                        {
-                            float sa = 0 - _distination;
-                            _distination = 0 + sa;
-                        }
-                    }
-
-                    if (Abs(player.transform.position.x - _distination) < 0.15f)
-                    {
-                        Stop();
-                    }
-                    else if (player.transform.position.x <= _distination)
-                    {
-                        MoveRight();
-                    }
-                    else
-                    {
-                        MoveLeft();
-                    }
-                }
-                else if (!script.yoko)
-                {
-                    foreach (GameObject ball in _ballList)
-                    {
-                        distance = Abs(ball.transform.position.x - player.transform.position.x);
-                        Rigidbody rb = ball.GetComponent<Rigidbody>();
-                        float v = rb.linearVelocity.x;
-                        float time = Abs(distance / v);
-                        if ((v < 0 && script.player_mode == 3) || (v > 0 && script.player_mode == 4))
-                        {
-                            if (time < minTime)
-                            {
-                                float tmp = ball.transform.position.z + rb.linearVelocity.z * time;
-
-                                if ((-0.5f < tmp && tmp < 0.5f) || (9.5f < tmp && tmp < 10.5f))
-                                {
-                                    //壁に当たる
-                                }
-                                else
-                                {
-                                    if (time > 2.2f)
-                                    {
-                                    }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.z) / script._speed))
-                                    {
-                                        //追いつかない
-                                        if (!player.GetComponent<PlayerController>().attackmode)
-                                        {
-                                            _distination = tmp;
-                                            minTime = time;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        _distination = tmp;
-                                        minTime = time;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (_distination > 10.0f)
-                        {
-                            float sa = _distination - 10.0f;
-                            _distination = 10.0f - sa;
-                        }
-                        else if (_distination < 0)
-                        {
-                            float sa = 0 - _distination;
-                            _distination = 0 + sa;
-                        }
-                    }
-
-                    if (Abs(player.transform.position.z - _distination) < 0.15f)
-                    {
-                        Stop();
-                    }
-                    else if (player.transform.position.z <= _distination)
-                    {
-                        if (script.player_mode == 3)
-                        {
-                            MoveLeft();
-                        }
-                        else
-                        {
-                            MoveRight();
-                        }
-                    }
-                    else
-                    {
-                        if (script.player_mode == 3)
-                        {
-                            MoveRight();
-                        }
-                        else
-                        {
-                            MoveLeft();
-                        }
-                    }
-                }
-            }
-        }
+        // NOTE: 移動方向については Mallet 側で吸収する予定
+        // if (script.yoko && script.player_mode == 2)
+        UpdateAiLogic();
     }
 
     #endregion ### MonoBehaviour Events ###
@@ -191,41 +35,121 @@ public class AiPlayer : MonoBehaviour, IPlayerController
 
     #endregion ### IPlayerController Interface ###
 
-    public void Add(GameObject ball)
+    /// <summary>
+    /// 認識しているボールに応じて Mallet を移動させる処理を行う
+    /// </summary>
+    private void UpdateAiLogic()
+    {
+        float minTime = float.MaxValue;
+        float distination = 5;
+        foreach (GameObject ball in _ballList)
+        {
+            float distance = Mathf.Abs(ball.transform.position.z - transform.position.z);
+            // NOTE: 毎回 GetComponent せずにキャッシュを検討する
+            Rigidbody rb = ball.GetComponent<Rigidbody>();
+            float velocityZ = rb.linearVelocity.z;
+            if (velocityZ > 0)
+            {
+                // 予測到達時間
+                float estimateReachedTime = Mathf.Abs(distance / velocityZ);
+                
+                // 一番早く到達するボールを判別
+                if (estimateReachedTime < minTime)
+                {
+                    // チェック時のボールの位置を推測
+                    float estimateReachedPosition = ball.transform.position.x + rb.linearVelocity.x * estimateReachedTime;
+
+                    // 壁にぶつかるかをチェック
+                    bool willHitWall = (-0.5f < estimateReachedPosition && estimateReachedPosition < 0.5f) ||
+                                        (9.5f < estimateReachedPosition && estimateReachedPosition < 10.5f);
+                    if (!willHitWall)
+                    {
+                        // NOTE: 処理意図が不明かつ、なにもしていないのでコメントアウトしておく
+                        // if (estimateReachedTime > 2.2f)
+                        // {
+                        // }
+
+                        bool canTouchBall = estimateReachedTime + 0.2f < (Mathf.Abs(estimateReachedPosition - transform.position.x) / _currentMallet.Speed);
+                        if (!canTouchBall)
+                        {
+                            // 追いつかない
+                            distination = estimateReachedPosition;
+                            minTime = estimateReachedTime;
+                            
+                            // NOTE: AI は Attack しない？　ので意図が不明
+                            //       そのため、判定処理をせずダイレクトに値を格納する
+                            // if (!player.GetComponent<PlayerController>().attackmode)
+                            // {
+                            //     _distination = estimateReachedPosition;
+                            //     minTime = estimateReachedTime;
+                            // }
+                        }
+                        else
+                        {
+                            distination = estimateReachedPosition;
+                            minTime = estimateReachedTime;
+                        }
+                    }
+                }
+            }
+
+            if (distination > 10.0f)
+            {
+                float sa = distination - 10.0f;
+                distination = 10.0f - sa;
+            }
+            else if (distination < 0)
+            {
+                float sa = 0 - distination;
+                distination = 0 + sa;
+            }
+        }
+
+        // ボール位置に近い場合は停止（移動処理をしない）
+        if (Mathf.Abs(transform.position.x - distination) < 0.15f)
+        {
+            return;
+        }
+        
+        // 予測位置より左側にいる場合は右に移動
+        if (transform.position.x <= distination)
+        {
+            MoveRight();
+        }
+        // そうでない場合は左に移動
+        else
+        {
+            MoveLeft();
+        }
+    }
+
+    /// <summary>
+    /// 把握しているボールリストに追加する
+    /// </summary>
+    /// <param name="ball">ターゲットボール</param>
+    public void AddBall(GameObject ball)
     {
         _ballList.Add(ball);
     }
 
-    public void Remove(GameObject ball)
+    /// <summary>
+    /// 把握ボールリストから削除
+    /// </summary>
+    /// <param name="ball">削除対象のボール</param>
+    public void RemoveBall(GameObject ball)
     {
         _ballList.Remove(ball);
     }
 
-    private float Abs(float n)
-    {
-        if (n < 0)
-        {
-            return -n;
-        }
-
-        return n;
-    }
-
     private void MoveLeft()
     {
-        // script.left = true;
-        // script.right = false;
+        Vector2 power = -Vector3.right * (_currentMallet.Speed * Time.deltaTime);
+        _currentMallet.Move(power);
     }
 
     private void MoveRight()
     {
-        // script.left = false;
-        // script.right = true;
-    }
-
-    private void Stop()
-    {
-        // script.left = true;
-        // script.right = true;
+        Vector2 power = Vector3.right * (_currentMallet.Speed * Time.deltaTime);
+        _currentMallet.Move(power);
     }
 }
