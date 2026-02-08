@@ -8,63 +8,10 @@ public class PlayerController : MonoBehaviour, IPlayerController
     // public bool attackmode = false;
 
     [SerializeField] private AttackSkill _attackSkill;
-    [SerializeField] private GameObject _readyColorObject;
 
     private IMallet _currentMallet;
-    private AttackCoolTimer _attackCoolTimer = new();
-
-    /// <summary>
-    /// アタックスキルのタイマー管理
-    /// ひとまず、内部クラスとして切り出す
-    /// </summary>
-    private class AttackCoolTimer
-    {
-        public event Action OnReadyEvent;
-
-        private readonly float _coolTime = 5f;
-        private float _leftTime;
-        private bool _isReady = false;
-
-        public bool IsCooling => _leftTime > 0;
-
-        public AttackCoolTimer(float coolTime = 5f)
-        {
-            _coolTime = coolTime;
-            _leftTime = coolTime;
-        }
-
-        public void Reset()
-        {
-            _leftTime = _coolTime;
-            _isReady = false;
-        }
-
-        public void Update(float deltaTime)
-        {
-            if (_isReady) return;
-
-            _leftTime -= deltaTime;
-            if (_leftTime < 0)
-            {
-                _leftTime = 0;
-                _isReady = true;
-                OnReadyEvent?.Invoke();
-            }
-        }
-    }
 
     #region ### MonoBehaviour Events ###
-
-    private void Awake()
-    {
-        _attackCoolTimer.OnReadyEvent += HandleTimerReady;
-        _readyColorObject.SetActive(false);
-    }
-
-    private void OnDestroy()
-    {
-        _attackCoolTimer.OnReadyEvent -= HandleTimerReady;
-    }
 
     private void Update()
     {
@@ -77,148 +24,15 @@ public class PlayerController : MonoBehaviour, IPlayerController
             _currentMallet.Move(power);
         }
 
-        // TODO: アタックスキル側にこうした処理を委譲することを検討する
         // アタックスキルの判断
-        _attackCoolTimer.Update(Time.deltaTime);
         bool needsAttack = Input.GetKeyDown(KeyCode.Space);
         if (needsAttack)
         {
-            PerformAttack();
+            TryPerformAttack();
         }
-
-        // NOTE: player_mode についてはあとで考える
-        // if (player_mode == 2)
-        // {
-        //     left = Input.GetKey("a");
-        //     right = Input.GetKey("d");
-        //     attack = Input.GetKeyDown("w");
-        // }
-        // else if (player_mode == 1)
-        // {
-        //     left = Input.GetKey("left");
-        //     right = Input.GetKey("right");
-        //     attack = Input.GetKeyDown(KeyCode.Space);
-        // }
-        // else if (player_mode == 3)
-        // {
-        //     left = Input.GetKey("a");
-        //     right = Input.GetKey("d");
-        //     attack = Input.GetKeyDown("w");
-        // }
-        // else if (player_mode == 5)
-        // {
-        //     float x = CrossPlatformInputManager.GetAxis("Horizontal");
-        //     if (x > 0.3f)
-        //     {
-        //         right = true;
-        //         left = false;
-        //     }
-        //     else if (x < -0.3f)
-        //     {
-        //         right = false;
-        //         left = true;
-        //     }
-        //     else
-        //     {
-        //         left = true;
-        //         right = true;
-        //     }
-        //
-        //     attack = CrossPlatformInputManager.GetButtonDown("Jump");
-        // }
-
-        // if (yoko)
-        // {
-        //     if (player_mode == 1 || isAI || player_mode == 5 || player_mode == 2)
-        //     {
-        //         if (left && right)
-        //         {
-        //         }
-        //         else if (left)
-        //         {
-        //             transform.position += Vector3.right * -speed * Time.deltaTime;
-        //         }
-        //         else if (right)
-        //         {
-        //             transform.position += Vector3.right * speed * Time.deltaTime;
-        //         }
-        //
-        //         if (transform.position.x <= 1.8f)
-        //         {
-        //             transform.position = new Vector3(1.8f, transform.position.y, transform.position.z);
-        //         }
-        //
-        //         if (transform.position.x >= 8.2f)
-        //         {
-        //             transform.position = new Vector3(8.2f, transform.position.y, transform.position.z);
-        //         }
-        //     }
-        // }
-        // else
-        // {
-        //     if (player_mode == 3)
-        //     {
-        //         if (left && right)
-        //         {
-        //         }
-        //         else if (left)
-        //         {
-        //             transform.position += Vector3.forward * speed * Time.deltaTime;
-        //         }
-        //         else if (right)
-        //         {
-        //             transform.position += Vector3.forward * -speed * Time.deltaTime;
-        //         }
-        //
-        //         if (transform.position.z <= 1.8f)
-        //         {
-        //             transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
-        //         }
-        //
-        //         if (transform.position.z >= 8.2f)
-        //         {
-        //             transform.position = new Vector3(transform.position.x, transform.position.y, 8.2f);
-        //         }
-        //     }
-        //     else if (player_mode == 4)
-        //     {
-        //         if (left && right)
-        //         {
-        //         }
-        //         else if (left)
-        //         {
-        //             transform.position += Vector3.forward * -speed * Time.deltaTime;
-        //         }
-        //         else if (right)
-        //         {
-        //             transform.position += Vector3.forward * speed * Time.deltaTime;
-        //         }
-        //
-        //         if (transform.position.z <= 1.8f)
-        //         {
-        //             transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
-        //         }
-        //
-        //         if (transform.position.z >= 8.2f)
-        //         {
-        //             transform.position = new Vector3(transform.position.x, transform.position.y, 8.2f);
-        //         }
-        //     }
-        // }
-
-        // color.SetActive((timer <= 0));
     }
 
     #endregion ### MonoBehaviour Events ###
-
-    /// <summary>
-    /// クールダウンタイマーのイベントハンドラ
-    /// クールダウンが終了 = スキル使用可能とする
-    /// </summary>
-    private void HandleTimerReady()
-    {
-        _readyColorObject.SetActive(true);
-    }
 
     /// <summary>
     /// ユーザ操作に応じて移動を実行
@@ -243,18 +57,12 @@ public class PlayerController : MonoBehaviour, IPlayerController
     }
 
     /// <summary>
-    /// アタックスキルを使用する
+    /// アタックスキルを使用を試みる
+    /// クールダウン中などの理由で使えない可能性がある点に注意
     /// </summary>
-    private void PerformAttack()
+    private void TryPerformAttack()
     {
-        // クールダウン中に呼ばれた場合のガード
-        if (_attackCoolTimer.IsCooling) return;
-
         _ = _attackSkill.AttackAsync();
-
-        _readyColorObject.SetActive(false);
-
-        _attackCoolTimer.Reset();
     }
 
     public void PushAttack()
