@@ -41,6 +41,57 @@ MultiHockey の Unity コードをリファクタリングする。
 
 よって、そのフローが分かるように改善する。
 
+## AI のスキル使用について
+
+AI の場合は `Attack` タグが付いたオブジェクトにボールが触れた際に自動的に発動される。
+`Ball` のコライダイベント内で判定を行い、 `SendMessage` を使って `AttackScript` にメッセージを送信、そこでスキルが有効化される。
+
+`Touch` メソッドによって `PlayerController` にイベントが通知され、その中で `attack` フラグがオンになる。
+
+```cs
+// Ball.cs
+void OnTriggerStay(Collider col)
+{
+    if (col.gameObject.tag == "Attack")
+    {
+        col.gameObject.SendMessage("Shot", this.gameObject);
+        col.gameObject.SendMessage("Touch");
+    }
+}
+```
+
+```cs
+// AttackScript.cs
+public void Shot(GameObject ball)
+{
+    Rigidbody ball_rb = ball.GetComponent<Rigidbody>();
+    if (attackmode)
+    {
+        Vector3 v = (ball.transform.position - transform.position).normalized;
+        ball_rb.linearVelocity = v * 9.0f;
+    }
+}
+
+public void Touch()
+{
+    if (SceneManager.GetActiveScene().name != "Easy_1" && SceneManager.GetActiveScene().name != "Easy_1_4")
+    {
+        player.SendMessage("PushAttack");
+    }
+}
+```
+
+```cs
+// PlayerController.cs
+public void PushAttack()
+{
+    if (isAI)
+    {
+        attack = true;
+    }
+}
+```
+
 ### 方向性
 
 - スキルを発動した時点で「スキル本体」を有効化するなど、スキル自体が概念だけでなく表現として存在する形にする
