@@ -1,20 +1,19 @@
-﻿using System;
-using UnityEngine;
-using UnityStandardAssets.CrossPlatformInput;
+﻿using UnityEngine;
 
 public class PlayerController : MonoBehaviour, IPlayerController
 {
     public int player_mode; // 1は手前,2は奥,3は左側,4は右側
     public bool yoko = true; //trueなら横の動き,falseなら縦の動き
-    public bool isAI; //AIを使用するかどうか
-    public GameObject child;
+    // public bool isAI; //AIを使用するかどうか
+    // public GameObject child;
     public float speed = 5.0f;
     // public bool attack;
     public bool attackmode = false;
-    AttackScript attackscript;
-    public GameObject color;
-    public GameObject skill;
+    // AttackSkill attackscript;
+    // public GameObject color;
+    // public GameObject skill;
 
+    [SerializeField] private AttackSkill _attackSkill;
 
     private IMallet _currentMallet;
     private AttackCoolTimer _attackCoolTimer = new();
@@ -26,15 +25,14 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private class AttackCoolTimer
     {
         private readonly float _coolTime = 5f;
-        private float _leftTime = 0;
+        private float _leftTime;
 
         public bool IsCooling => _leftTime > 0;
 
         public AttackCoolTimer(float coolTime = 5f)
         {
             _coolTime = coolTime;
-
-            Reset();
+            _leftTime = 0;
         }
 
         public void Reset()
@@ -56,7 +54,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     private void Start()
     {
-        attackscript = child.GetComponent<AttackScript>();
+        // attackscript = child.GetComponent<AttackSkill>();
     }
 
     private void Update()
@@ -274,7 +272,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
         
         // source.clip = clip[1];
         // source.Play();
-        attackmode = true;
+        // attackmode = true;
+        
+        _ = _attackSkill.AttackAsync();
         
         _attackCoolTimer.Reset();
     }

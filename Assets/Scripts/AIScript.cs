@@ -189,6 +189,7 @@ public class AIScript : MonoBehaviour
         {
             return -n;
         }
+
         return n;
     }
 

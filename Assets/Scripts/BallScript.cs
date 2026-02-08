@@ -2,25 +2,25 @@
 
 public class BallScript : MonoBehaviour
 {
-    Rigidbody rb;
-    AudioSource source;
+    // Rigidbody rb;
+    private AudioSource source;
     public AudioClip clip;
 
-    void Start()
+    private void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        // rb = GetComponent<Rigidbody>();
         source = GetComponent<AudioSource>();
         source.clip = clip;
     }
 
-    void OnTriggerStay(Collider col)
-    {
-        if (col.gameObject.tag == "Attack")
-        {
-            col.gameObject.SendMessage("Shot", this.gameObject);
-            col.gameObject.SendMessage("Touch");
-        }
-    }
+    // void OnTriggerStay(Collider col)
+    // {
+    //     if (col.gameObject.tag == "Attack")
+    //     {
+    //         // col.gameObject.SendMessage("Shot", this.gameObject);
+    //         // col.gameObject.SendMessage("Touch");
+    //     }
+    // }
 
     void OnTriggerEnter(Collider col)
     {
