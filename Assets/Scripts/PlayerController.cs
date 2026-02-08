@@ -31,18 +31,14 @@ public class PlayerController : MonoBehaviour, IPlayerController
         // Mallet が設定されていない場合は処理しない
         // Update でログを出すと大量に出力されてしまうのでログ出力は行わない
         if (_currentMallet == null) return;
-        
-        // NOTE: player_mode についてはあとで考える
-        left = Input.GetKey("left");
-        right = Input.GetKey("right");
-        attack = Input.GetKeyDown(KeyCode.Space);
-        
-        if (!left && !right) return;
 
-        int dir = left ? -1 : 1;
-        Vector2 power = (Vector3.right * dir) * (speed * Time.deltaTime);
-        _currentMallet.Move(power);
-        
+        if (TryGetMoveValue(out Vector2 power))
+        {
+            _currentMallet.Move(power);
+        }
+
+        attack = Input.GetKeyDown(KeyCode.Space);
+
         // if (player_mode == 2)
         // {
         //     left = Input.GetKey("a");
@@ -200,6 +196,25 @@ public class PlayerController : MonoBehaviour, IPlayerController
     }
 
     #endregion ### MonoBehaviour Events ###
+
+    private bool TryGetMoveValue(out Vector2 power)
+    {
+        // NOTE: player_mode についてはあとで考える
+        bool left = Input.GetKey("left");
+        bool right = Input.GetKey("right");
+
+        bool noHorizontalInput = !left && !right;
+        if (noHorizontalInput)
+        {
+            power = Vector2.zero;
+            return false;
+        }
+
+        int dir = left ? -1 : 1;
+        power = (Vector3.right * dir) * (speed * Time.deltaTime);
+        return true;
+    }
+
 
     public void PushAttack()
     {
