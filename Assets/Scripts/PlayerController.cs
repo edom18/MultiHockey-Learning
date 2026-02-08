@@ -202,14 +202,14 @@ public class PlayerController : MonoBehaviour, IPlayerController
         // attack = false;
     }
 
-    private void OnCollisionEnter(Collision col)
-    {
-        if (col.gameObject.tag == "Ball")
-        {
-            source.clip = clip[0];
-            source.Play();
-        }
-    }
+    // private void OnCollisionEnter(Collision col)
+    // {
+    //     if (col.gameObject.tag == "Ball")
+    //     {
+    //         source.clip = clip[0];
+    //         source.Play();
+    //     }
+    // }
 
     #endregion ### MonoBehaviour Events ###
 
