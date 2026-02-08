@@ -1,17 +1,17 @@
 ﻿using UnityEngine;
 
-public class BallScript : MonoBehaviour
+public class Ball : MonoBehaviour
 {
-    private AudioSource _source;
+    [SerializeField] private AudioClip _clip;
     
-    public AudioClip clip;
+    private AudioSource _source;
 
     #region ### MonoBehaviour Events ###
 
     private void Start()
     {
         _source = GetComponent<AudioSource>();
-        _source.clip = clip;
+        _source.clip = _clip;
     }
 
     private void OnCollisionEnter(Collision col)

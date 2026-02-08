@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
 public class AiPlayer : MonoBehaviour, IPlayerController
@@ -23,6 +22,7 @@ public class AiPlayer : MonoBehaviour, IPlayerController
         if (_ballList.Count == 0) return;
 
         // NOTE: 移動方向については Mallet 側で吸収する予定
+        //       ただ今回はシンプルな実装に留めるため、縦方向は実装しない
         // if (script.yoko && script.player_mode == 2)
         UpdateAiLogic();
     }
@@ -79,25 +79,12 @@ public class AiPlayer : MonoBehaviour, IPlayerController
                                        (9.5f < estimateReachedPosition && estimateReachedPosition < 10.5f);
                     if (!willHitWall)
                     {
-                        // NOTE: 処理意図が不明かつ、なにもしていないのでコメントアウトしておく
-                        // if (estimateReachedTime > 2.2f)
-                        // {
-                        // }
-
                         bool canTouchBall = estimateReachedTime + 0.2f < (Mathf.Abs(estimateReachedPosition - transform.position.x) / _currentMallet.Speed);
                         if (!canTouchBall)
                         {
                             // 追いつかない
                             distination = estimateReachedPosition;
                             minTime = estimateReachedTime;
-
-                            // NOTE: AI は Attack しない？　ので意図が不明
-                            //       そのため、判定処理をせずダイレクトに値を格納する
-                            // if (!player.GetComponent<PlayerController>().attackmode)
-                            // {
-                            //     _distination = estimateReachedPosition;
-                            //     minTime = estimateReachedTime;
-                            // }
                         }
                         else
                         {
