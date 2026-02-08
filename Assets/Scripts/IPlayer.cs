@@ -16,12 +16,13 @@ public enum MoveType
     Tate
 }
 
+// TODO: 責務過多なのでinterfaceを分割する
 public interface IPlayer
 {
     Action<Vector3> OnMove { get; set; }
     Action OnAttack { get; set; }
+    float MoveSpeed { get; }
+    PlayerPosition PlayerPosition { get; }
+    MoveType MoveType { get; }
     bool IsAttackMode { get; set; }
-    float MoveSpeed { get; set; }
-    PlayerPosition PlayerPosition { get; set; }
-    MoveType MoveType { get; set; }
 }

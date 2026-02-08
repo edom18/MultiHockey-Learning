@@ -7,9 +7,9 @@ public class ManualPlayer : MonoBehaviour, IPlayer
     public Action<Vector3> OnMove { get; set; }
     public Action OnAttack { get; set; }
     public bool IsAttackMode { get; set; }
-    public float MoveSpeed { get; set; } = 5.0f;
-    public PlayerPosition PlayerPosition { get; set; } = PlayerPosition.Temae;
-    public MoveType MoveType { get; set; } = MoveType.Yoko;
+    public float MoveSpeed => 5f;
+    public PlayerPosition PlayerPosition => PlayerPosition.Temae;
+    public MoveType MoveType => MoveType.Yoko;
 
     public void Move(InputAction.CallbackContext context)
     {
@@ -29,7 +29,7 @@ public class ManualPlayer : MonoBehaviour, IPlayer
     {
         if (context.performed)
         {
-            OnAttack();
+            OnAttack?.Invoke();
         }
     }
 }

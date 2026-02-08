@@ -6,19 +6,9 @@ public class AIPlayer : MonoBehaviour, IPlayer
 {
     [SerializeField] private PlayerPosition playerPosition;
     [SerializeField] private MoveType moveType;
-
-    public PlayerPosition PlayerPosition
-    {
-        get => playerPosition;
-        set => playerPosition = value;
-    }
-
-    public MoveType MoveType
-    {
-        get => moveType;
-        set => moveType = value;
-    }
-
+    public PlayerPosition PlayerPosition => playerPosition;
+    public MoveType MoveType => moveType;
+    
     public Action<Vector3> OnMove { get; set; }
     public Action OnAttack { get; set; }
     public bool IsAttackMode { get; set; }
