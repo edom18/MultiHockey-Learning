@@ -9,15 +9,48 @@ public class PlayerController : MonoBehaviour, IPlayerController
     public bool isAI; //AIを使用するかどうか
     public GameObject child;
     public float speed = 5.0f;
-    public bool attack;
+    // public bool attack;
     public bool attackmode = false;
-    float timer = 0;
     AttackScript attackscript;
     public GameObject color;
     public GameObject skill;
 
 
     private IMallet _currentMallet;
+    private AttackCoolTimer _attackCoolTimer = new();
+
+    /// <summary>
+    /// アタックスキルのタイマー管理
+    /// ひとまず、内部クラスとして切り出す
+    /// </summary>
+    private class AttackCoolTimer
+    {
+        private readonly float _coolTime = 5f;
+        private float _leftTime = 0;
+
+        public bool IsCooling => _leftTime > 0;
+
+        public AttackCoolTimer(float coolTime = 5f)
+        {
+            _coolTime = coolTime;
+
+            Reset();
+        }
+
+        public void Reset()
+        {
+            _leftTime = _coolTime;
+        }
+
+        public void Update(float deltaTime)
+        {
+            _leftTime -= deltaTime;
+            if (_leftTime < 0)
+            {
+                _leftTime = 0;
+            }
+        }
+    }
 
     #region ### MonoBehaviour Events ###
 
@@ -37,7 +70,14 @@ public class PlayerController : MonoBehaviour, IPlayerController
             _currentMallet.Move(power);
         }
 
-        attack = Input.GetKeyDown(KeyCode.Space);
+        // TODO: アタックスキル側にこうした処理を委譲することを検討する
+        // アタックスキルの判断
+        _attackCoolTimer.Update(Time.deltaTime);
+        bool needsAttack = Input.GetKeyDown(KeyCode.Space);
+        if (needsAttack)
+        {
+            PerformAttack();
+        }
 
         // NOTE: player_mode についてはあとで考える
         // if (player_mode == 2)
@@ -158,7 +198,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
         //         }
         //     }
         // }
-        //
+
+
+        // アタックスキルを使用
         // if (attack && timer <= 0)
         // {
         //     source.clip = clip[1];
@@ -172,7 +214,8 @@ public class PlayerController : MonoBehaviour, IPlayerController
         // {
         //     timer -= Time.deltaTime;
         // }
-        //
+        
+        // アタックスキルが実行されていたらフラグを戻す
         // if (attackmode)
         // {
         //     if (timer <= 0)
@@ -180,7 +223,8 @@ public class PlayerController : MonoBehaviour, IPlayerController
         //         attackmode = false;
         //     }
         // }
-        //
+        
+        // スキルエフェクトの発動
         // if (timer > 4.5f && timer <= 5)
         // {
         //     skill.SetActive(true);
@@ -191,13 +235,18 @@ public class PlayerController : MonoBehaviour, IPlayerController
         //     skill.SetActive(false);
         //     attackscript.attackmode = false;
         // }
-        //
+        
         // color.SetActive((timer <= 0));
         // attack = false;
     }
 
     #endregion ### MonoBehaviour Events ###
 
+    /// <summary>
+    /// ユーザ操作に応じて移動を実行
+    /// </summary>
+    /// <param name="power">移動速度の力</param>
+    /// <returns>移動が必要な場合は true</returns>
     private bool TryGetMoveValue(out Vector2 power)
     {
         bool left = Input.GetKey("left");
@@ -215,21 +264,35 @@ public class PlayerController : MonoBehaviour, IPlayerController
         return true;
     }
 
+    /// <summary>
+    /// アタックスキルを使用する
+    /// </summary>
+    private void PerformAttack()
+    {
+        // クールダウン中に呼ばれた場合のガード
+        if (_attackCoolTimer.IsCooling) return;
+        
+        // source.clip = clip[1];
+        // source.Play();
+        attackmode = true;
+        
+        _attackCoolTimer.Reset();
+    }
 
     public void PushAttack()
     {
-        if (isAI)
-        {
-            attack = true;
-        }
+        // if (isAI)
+        // {
+        //     attack = true;
+        // }
     }
 
     public void NoAttack()
     {
-        if (isAI)
-        {
-            attack = false;
-        }
+        // if (isAI)
+        // {
+        //     attack = false;
+        // }
     }
 
     #region ### IPlayerController Interface ###
