@@ -9,7 +9,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
     public bool isAI; //AIを使用するかどうか
     public GameObject child;
     public float speed = 5.0f;
-    public bool left, right, attack;
+    public bool attack;
     public bool attackmode = false;
     float timer = 0;
     AttackScript attackscript;
@@ -39,6 +39,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
         attack = Input.GetKeyDown(KeyCode.Space);
 
+        // NOTE: player_mode についてはあとで考える
         // if (player_mode == 2)
         // {
         //     left = Input.GetKey("a");
@@ -199,7 +200,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     private bool TryGetMoveValue(out Vector2 power)
     {
-        // NOTE: player_mode についてはあとで考える
         bool left = Input.GetKey("left");
         bool right = Input.GetKey("right");
 

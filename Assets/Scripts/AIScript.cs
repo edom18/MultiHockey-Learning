@@ -194,19 +194,19 @@ public class AIScript : MonoBehaviour
 
     private void MoveLeft()
     {
-        script.left = true;
-        script.right = false;
+        // script.left = true;
+        // script.right = false;
     }
 
     private void MoveRight()
     {
-        script.left = false;
-        script.right = true;
+        // script.left = false;
+        // script.right = true;
     }
 
     private void Stop()
     {
-        script.left = true;
-        script.right = true;
+        // script.left = true;
+        // script.right = true;
     }
 }
