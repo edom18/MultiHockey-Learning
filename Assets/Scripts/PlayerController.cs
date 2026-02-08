@@ -7,7 +7,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
     // public bool yoko = true; //trueなら横の動き,falseなら縦の動き
     // public bool attackmode = false;
 
-    [SerializeField] private float _speed = 5.0f;
     [SerializeField] private AttackSkill _attackSkill;
     [SerializeField] private GameObject _readyColorObject;
 
@@ -239,7 +238,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
         }
 
         int dir = left ? -1 : 1;
-        power = (Vector3.right * dir) * (_speed * Time.deltaTime);
+        power = (Vector3.right * dir) * (_currentMallet.Speed * Time.deltaTime);
         return true;
     }
 

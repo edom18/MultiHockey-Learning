@@ -4,6 +4,7 @@ public class Mallet : MonoBehaviour, IMallet
 {
     [SerializeField] private AudioClip[] _clips;
     [SerializeField] private AudioSource _audioSource;
+    [SerializeField] private float _speed = 5.0f;
 
     #region ### MonoBehaviour Events ###
 
@@ -23,6 +24,9 @@ public class Mallet : MonoBehaviour, IMallet
         _audioSource.Play();
     }
 
+    #region ### IMallet Interface ###
+
+    public float Speed => _speed;
 
     public void Move(Vector2 moveDelta)
     {
@@ -39,4 +43,6 @@ public class Mallet : MonoBehaviour, IMallet
             transform.position = new Vector3(8.2f, transform.position.y, transform.position.z);
         }
     }
+
+    #endregion ### IMallet Interface ###
 }
