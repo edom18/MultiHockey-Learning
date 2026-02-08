@@ -212,16 +212,16 @@ public class AIPlayer : MonoBehaviour, IPlayer
 
     private void MoveLeft()
     {
-        OnMove(new Vector3(-1f, 0, 0));
+        OnMove?.Invoke(new Vector3(-1f, 0, 0));
     }
 
     private void MoveRight()
     {
-        OnMove(new Vector3(1f, 0, 0));
+        OnMove?.Invoke(new Vector3(1f, 0, 0));
     }
 
     private void Stop()
     {
-        OnMove(Vector3.zero);
+        OnMove?.Invoke(Vector3.zero);
     }
 }

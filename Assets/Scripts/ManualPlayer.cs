@@ -17,11 +17,11 @@ public class ManualPlayer : MonoBehaviour, IPlayer
 
         if (MoveType == MoveType.Yoko)
         {
-            OnMove(new Vector3(axis.x, 0, 0));
+            OnMove?.Invoke(new Vector3(axis.x, 0, 0));
         }
         else
         {
-            OnMove(new Vector3(0, 0, axis.y));
+            OnMove?.Invoke(new Vector3(0, 0, axis.y));
         }
     }
 
