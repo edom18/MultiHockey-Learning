@@ -1,102 +1,60 @@
 ﻿using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityStandardAssets.CrossPlatformInput;
 
 public class PlayerController : MonoBehaviour
 {
-    public int player_mode; // 1は手前,2は奥,3は左側,4は右側
-    public bool yoko = true; //trueなら横の動き,falseなら縦の動き
-    public bool isAI; //AIを使用するかどうか
+    [SerializeField] private GameObject playerProvider;
+
     public GameObject child;
-    public float speed = 5.0f;
-    public bool left, right, attack;
-    public bool attackmode = false;
-    float timer = 0;
-    AttackScript attackscript;
+    private float _attackModeTimer;
+    private AttackScript _attackScript;
     public AudioClip[] clip;
-    AudioSource source;
+    private AudioSource _source;
     public GameObject color;
     public GameObject skill;
 
+    private IPlayer _playerInput;
     private Vector3 _moveVelocity;
 
-    void Start()
+    private void Start()
     {
-        attackscript = child.GetComponent<AttackScript>();
-        source = GetComponent<AudioSource>();
+        _attackScript = child.GetComponent<AttackScript>();
+        _source = GetComponent<AudioSource>();
+        _playerInput = playerProvider.GetComponent<IPlayer>();
+
+        _playerInput.OnMove += HandleMove;
+        _playerInput.OnAttack += HandleAttack;
     }
 
-    public void OnMove(InputAction.CallbackContext context)
+    private void OnDisable()
     {
-        var axis = context.ReadValue<Vector2>();
-        OnMove(new Vector3(axis.x, 0, 0));
+        _playerInput.OnMove -= HandleMove;
+        _playerInput.OnAttack -= HandleAttack;
     }
 
-    public void OnMove(Vector3 input)
+    private void HandleMove(Vector3 input)
     {
         _moveVelocity = input;
     }
-    
-    public void OnAttack(InputAction.CallbackContext context)
+
+    private void HandleAttack()
     {
-        if (context.performed)
+        if (_attackModeTimer <= 0)
         {
-            Attack();
+            _source.clip = clip[1];
+            _source.Play();
+            _playerInput.IsAttackMode = true;
+            _attackModeTimer = 5.0f;
         }
     }
 
-    public void Attack()
+    private void Update()
     {
-        attack = true;
-    }
-    
-    void Update()
-    {
-        if (isAI)
+        if (_playerInput.MoveType == MoveType.Yoko)
         {
-        }
-        else
-        {
-            if (player_mode == 2)
+            if (_playerInput.PlayerPosition == PlayerPosition.Temae ||
+                _playerInput.PlayerPosition == PlayerPosition.Oku)
             {
-                left = Input.GetKey("a");
-                right = Input.GetKey("d");
-                attack = Input.GetKeyDown("w");
-            }
-            else if (player_mode == 3)
-            {
-                left = Input.GetKey("a");
-                right = Input.GetKey("d");
-                attack = Input.GetKeyDown("w");
-            }
-            else if (player_mode == 5)
-            {
-                float x = CrossPlatformInputManager.GetAxis("Horizontal");
-                if (x > 0.3f)
-                {
-                    right = true;
-                    left = false;
-                }
-                else if (x < -0.3f)
-                {
-                    right = false;
-                    left = true;
-                }
-                else
-                {
-                    left = true;
-                    right = true;
-                }
-
-                attack = CrossPlatformInputManager.GetButtonDown("Jump");
-            }
-        }
-
-        if (yoko)
-        {
-            if (player_mode == 1 || isAI || player_mode == 5 || player_mode == 2)
-            {
-                transform.position += _moveVelocity * speed * Time.deltaTime;
+                transform.position += _moveVelocity * _playerInput.MoveSpeed * Time.deltaTime;
 
                 if (transform.position.x <= 1.8f)
                 {
@@ -111,20 +69,8 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            if (player_mode == 3)
+            if (_playerInput.PlayerPosition == PlayerPosition.Hidari)
             {
-                if (left && right)
-                {
-                }
-                else if (left)
-                {
-                    transform.position += Vector3.forward * speed * Time.deltaTime;
-                }
-                else if (right)
-                {
-                    transform.position += Vector3.forward * -speed * Time.deltaTime;
-                }
-
                 if (transform.position.z <= 1.8f)
                 {
                     transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
@@ -135,20 +81,8 @@ public class PlayerController : MonoBehaviour
                     transform.position = new Vector3(transform.position.x, transform.position.y, 8.2f);
                 }
             }
-            else if (player_mode == 4)
+            else if (_playerInput.PlayerPosition == PlayerPosition.Migi)
             {
-                if (left && right)
-                {
-                }
-                else if (left)
-                {
-                    transform.position += Vector3.forward * -speed * Time.deltaTime;
-                }
-                else if (right)
-                {
-                    transform.position += Vector3.forward * speed * Time.deltaTime;
-                }
-
                 if (transform.position.z <= 1.8f)
                 {
                     transform.position = new Vector3(transform.position.x, transform.position.y, 1.8f);
@@ -160,66 +94,40 @@ public class PlayerController : MonoBehaviour
                 }
             }
         }
-        
-        if (attack && timer <= 0)
+
+        if (_attackModeTimer >= 0)
         {
-            source.clip = clip[1];
-            source.Play();
-            attackmode = true;
-            attack = false;
-            timer = 5.0f;
+            _attackModeTimer -= Time.deltaTime;
         }
 
-        if (timer >= 0)
+        if (_playerInput.IsAttackMode)
         {
-            timer -= Time.deltaTime;
-        }
-
-        if (attackmode)
-        {
-            if (timer <= 0)
+            if (_attackModeTimer <= 0)
             {
-                attackmode = false;
+                _playerInput.IsAttackMode = false;
             }
         }
 
-        if (timer > 4.5f && timer <= 5)
+        if (_attackModeTimer is > 4.5f and <= 5)
         {
             skill.SetActive(true);
-            attackscript.attackmode = true;
+            _attackScript.attackmode = true;
         }
         else
         {
             skill.SetActive(false);
-            attackscript.attackmode = false;
+            _attackScript.attackmode = false;
         }
 
-        color.SetActive((timer <= 0));
-        attack = false;
+        color.SetActive(_attackModeTimer <= 0);
     }
 
-    public void PushAttack()
-    {
-        if (isAI)
-        {
-            attack = true;
-        }
-    }
-
-    public void NoAttack()
-    {
-        if (isAI)
-        {
-            attack = false;
-        }
-    }
-
-    void OnCollisionEnter(Collision col)
+    private void OnCollisionEnter(Collision col)
     {
         if (col.gameObject.tag == "Ball")
         {
-            source.clip = clip[0];
-            source.Play();
+            _source.clip = clip[0];
+            _source.Play();
         }
     }
 }

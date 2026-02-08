@@ -1,20 +1,38 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using System.Collections.Generic;
 
-public class AIScript : MonoBehaviour
+public class AIPlayer : MonoBehaviour, IPlayer
 {
+    [SerializeField] private PlayerPosition playerPosition;
+    [SerializeField] private MoveType moveType;
+    public PlayerPosition PlayerPosition
+    {
+        get => playerPosition;
+        set => playerPosition = value;
+    }
+    public MoveType MoveType
+    {
+        get => moveType;
+        set => moveType = value;
+    }
+    
+    public Action<Vector3> OnMove { get; set; }
+    public Action OnAttack { get; set; }
+    public bool IsAttackMode { get; set; }
+    public float MoveSpeed { get; set; } = 5f;
+
+
     public GameObject player;
-    PlayerController script;
     List<GameObject> ball_list;
     float distination = 5;
 
-    void Start()
+    private void Start()
     {
         ball_list = new List<GameObject>();
-        script = player.GetComponent<PlayerController>();
     }
 
-    void Update()
+    private void Update()
     {
         float min_time = 9999;
         distination = 5;
@@ -23,7 +41,7 @@ public class AIScript : MonoBehaviour
             if (ball_list.Count != 0)
             {
                 float distance = 0;
-                if (script.yoko && script.player_mode == 2)
+                if (MoveType == MoveType.Yoko && PlayerPosition == PlayerPosition.Oku)
                 {
                     foreach (GameObject ball in ball_list)
                     {
@@ -46,10 +64,10 @@ public class AIScript : MonoBehaviour
                                     if (time > 2.2f)
                                     {
                                     }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.x) / script.speed))
+                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.x) / MoveSpeed))
                                     {
                                         //追いつかない
-                                        if (!player.GetComponent<PlayerController>().attackmode)
+                                        if (!IsAttackMode)
                                         {
                                             distination = tmp;
                                             min_time = time;
@@ -89,7 +107,7 @@ public class AIScript : MonoBehaviour
                         MoveLeft();
                     }
                 }
-                else if (!script.yoko)
+                else if (MoveType == MoveType.Tate)
                 {
                     foreach (GameObject ball in ball_list)
                     {
@@ -97,7 +115,7 @@ public class AIScript : MonoBehaviour
                         Rigidbody rb = ball.GetComponent<Rigidbody>();
                         float v = rb.linearVelocity.x;
                         float time = Abs(distance / v);
-                        if ((v < 0 && script.player_mode == 3) || (v > 0 && script.player_mode == 4))
+                        if ((v < 0 && PlayerPosition == PlayerPosition.Hidari) || (v > 0 && PlayerPosition == PlayerPosition.Migi))
                         {
                             if (time < min_time)
                             {
@@ -112,10 +130,10 @@ public class AIScript : MonoBehaviour
                                     if (time > 2.2f)
                                     {
                                     }
-                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.z) / script.speed))
+                                    else if (time + 0.2f < (Abs(tmp - player.transform.position.z) / MoveSpeed))
                                     {
                                         //追いつかない
-                                        if (!player.GetComponent<PlayerController>().attackmode)
+                                        if (!IsAttackMode)
                                         {
                                             distination = tmp;
                                             min_time = time;
@@ -148,7 +166,7 @@ public class AIScript : MonoBehaviour
                     }
                     else if (player.transform.position.z <= distination)
                     {
-                        if (script.player_mode == 3)
+                        if (PlayerPosition == PlayerPosition.Hidari)
                         {
                             MoveLeft();
                         }
@@ -159,7 +177,7 @@ public class AIScript : MonoBehaviour
                     }
                     else
                     {
-                        if (script.player_mode == 3)
+                        if (PlayerPosition == PlayerPosition.Hidari)
                         {
                             MoveRight();
                         }
@@ -194,16 +212,16 @@ public class AIScript : MonoBehaviour
 
     private void MoveLeft()
     {
-        script.OnMove(new Vector3(-1f, 0, 0));
+        OnMove(new Vector3(-1f, 0, 0));
     }
 
     private void MoveRight()
     {
-        script.OnMove(new Vector3(1f, 0, 0));
+        OnMove(new Vector3(1f, 0, 0));
     }
 
     private void Stop()
     {
-        script.OnMove(Vector3.zero);
+        OnMove(Vector3.zero);
     }
 }
