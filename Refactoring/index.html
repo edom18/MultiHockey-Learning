@@ -1,430 +1,466 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Unity リファクタリング実践ガイド</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
-<style>
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unity リファクタリング実践ガイド</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: 'Noto Sans JP', sans-serif;
-  background: #1a1a2e;
-  color: #e0e0e0;
-}
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+    }
 
-#progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #e94560, #0f3460);
-  z-index: 1000;
-  transition: width 0.4s ease;
-}
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      z-index: 1000;
+      transition: width 0.4s ease;
+    }
 
-#section-name {
-  position: fixed;
-  top: 16px;
-  left: 24px;
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(233, 69, 96, 0.8);
-  letter-spacing: 0.05em;
-  z-index: 100;
-}
+    #section-name {
+      position: fixed;
+      top: 16px;
+      left: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(233, 69, 96, 0.8);
+      letter-spacing: 0.05em;
+      z-index: 100;
+    }
 
-#slide-number {
-  position: fixed;
-  bottom: 16px;
-  right: 24px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
-  z-index: 100;
-}
+    #slide-number {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.4);
+      z-index: 100;
+    }
 
-#slides-container {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
+    #slides-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
 
-.slide {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: none;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 60px 80px;
-  overflow-y: auto;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-}
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 60px 80px;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
 
-.slide::before,
-.slide::after {
-  content: '';
-  flex: 1;
-}
+    .slide::before,
+    .slide::after {
+      content: '';
+      flex: 1;
+    }
 
-.slide.active {
-  display: flex;
-}
+    .slide.active {
+      display: flex;
+    }
 
-.slide h1 {
-  font-size: 36px;
-  font-weight: 900;
-  margin-bottom: 24px;
-  color: #ffffff;
-  line-height: 1.4;
-}
+    .slide h1 {
+      font-size: 36px;
+      font-weight: 900;
+      margin-bottom: 24px;
+      color: #ffffff;
+      line-height: 1.4;
+    }
 
-.slide h2 {
-  font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 16px;
-  color: #e94560;
-}
+    .slide h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #e94560;
+    }
 
-.slide p {
-  font-size: 16px;
-  line-height: 1.8;
-  margin-bottom: 12px;
-  color: #c0c0c0;
-}
+    .slide p {
+      font-size: 16px;
+      line-height: 1.8;
+      margin-bottom: 12px;
+      color: #c0c0c0;
+    }
 
-.slide .point {
-  font-size: 15px;
-  line-height: 1.7;
-  color: #e94560;
-  background: rgba(233, 69, 96, 0.1);
-  border-left: 3px solid #e94560;
-  padding: 12px 16px;
-  margin-top: 16px;
-  border-radius: 0 6px 6px 0;
-}
+    .slide .point {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #e94560;
+      background: rgba(233, 69, 96, 0.1);
+      border-left: 3px solid #e94560;
+      padding: 12px 16px;
+      margin-top: 16px;
+      border-radius: 0 6px 6px 0;
+    }
 
-.slide pre {
-  margin: 8px 0;
-  border-radius: 8px;
-  overflow-x: auto;
-  font-size: 14px;
-  line-height: 1.5;
-}
+    .slide pre {
+      margin: 8px 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.5;
+    }
 
-.slide pre code {
-  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-  font-size: 13.5px;
-  padding: 16px !important;
-  border-radius: 8px;
-  background: #282c34 !important;
-}
+    .slide pre code {
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 13.5px;
+      padding: 16px !important;
+      border-radius: 8px;
+      background: #282c34 !important;
+    }
 
-.slide .arch-block {
-  background: #282c34;
-  padding: 20px 24px;
-  border-radius: 8px;
-  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #abb2bf;
-  white-space: pre;
-  overflow-x: auto;
-  margin: 8px 0;
-}
+    .slide .arch-block {
+      background: #282c34;
+      padding: 20px 24px;
+      border-radius: 8px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #abb2bf;
+      white-space: pre;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
 
-.step {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-  pointer-events: none;
-}
+    .step {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
 
-.step.visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
+    .step.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
 
-.step-list {
-  list-style: none;
-  padding: 0;
-}
+    .step-list {
+      list-style: none;
+      padding: 0;
+    }
 
-.step-list li {
-  font-size: 18px;
-  line-height: 1.6;
-  padding: 8px 0;
-  color: #e0e0e0;
-}
+    .step-list li {
+      font-size: 18px;
+      line-height: 1.6;
+      padding: 8px 0;
+      color: #e0e0e0;
+    }
 
-.step-list li strong {
-  color: #e94560;
-}
+    .step-list li strong {
+      color: #e94560;
+    }
 
-.code-compare {
-  display: flex;
-  gap: 16px;
-}
+    .code-compare {
+      display: flex;
+      gap: 16px;
+    }
 
-.code-compare > div {
-  flex: 1;
-  min-width: 0;
-}
+    .code-compare>div {
+      flex: 1;
+      min-width: 0;
+    }
 
-.code-compare pre code {
-  font-size: 12.5px !important;
-}
+    .code-compare pre code {
+      font-size: 12.5px !important;
+    }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 12px 0;
-  font-size: 15px;
-}
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 15px;
+    }
 
-table th {
-  background: rgba(233, 69, 96, 0.2);
-  color: #e94560;
-  padding: 10px 14px;
-  text-align: left;
-  font-weight: 700;
-}
+    table th {
+      background: rgba(233, 69, 96, 0.2);
+      color: #e94560;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+    }
 
-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #c0c0c0;
-}
+    table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #c0c0c0;
+    }
 
-table tr:hover td {
-  background: rgba(255, 255, 255, 0.03);
-}
+    table tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
 
-.stats-grid {
-  margin: 12px 0;
-  font-size: 15px;
-}
+    .stats-grid {
+      margin: 12px 0;
+      font-size: 15px;
+    }
 
-.stats-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-.stats-row span {
-  padding: 10px 14px;
-  color: #c0c0c0;
-}
+    .stats-row span {
+      padding: 10px 14px;
+      color: #c0c0c0;
+    }
 
-.stats-header {
-  background: rgba(233, 69, 96, 0.2);
-}
+    .stats-header {
+      background: rgba(233, 69, 96, 0.2);
+    }
 
-.stats-header span {
-  color: #e94560;
-  font-weight: 700;
-}
+    .stats-header span {
+      color: #e94560;
+      font-weight: 700;
+    }
 
-.stats-row .improve {
-  color: #6bc5d2;
-  font-weight: 700;
-}
+    .stats-row .improve {
+      color: #6bc5d2;
+      font-weight: 700;
+    }
 
-.pillar-box {
-  background: rgba(15, 52, 96, 0.4);
-  border: 1px solid rgba(233, 69, 96, 0.3);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 8px 0;
-}
+    .pillar-box {
+      background: rgba(15, 52, 96, 0.4);
+      border: 1px solid rgba(233, 69, 96, 0.3);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 8px 0;
+    }
 
-.pillar-box .pillar-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #e94560;
-  margin-bottom: 6px;
-}
+    .pillar-box .pillar-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e94560;
+      margin-bottom: 6px;
+    }
 
-.pillar-box .pillar-desc {
-  font-size: 14px;
-  color: #a0a0a0;
-  line-height: 1.6;
-}
+    .pillar-box .pillar-desc {
+      font-size: 14px;
+      color: #a0a0a0;
+      line-height: 1.6;
+    }
 
-.pillar-box .pillar-example {
-  font-size: 13px;
-  color: #6bc5d2;
-  margin-top: 4px;
-}
+    .pillar-box .pillar-example {
+      font-size: 13px;
+      color: #6bc5d2;
+      margin-top: 4px;
+    }
 
-.checklist-block {
-  background: rgba(15, 52, 96, 0.3);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 8px 0;
-}
+    .checklist-block {
+      background: rgba(15, 52, 96, 0.3);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 8px 0;
+    }
 
-.checklist-block h3 {
-  font-size: 18px;
-  font-weight: 700;
-  color: #e94560;
-  margin-bottom: 10px;
-}
+    .checklist-block h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e94560;
+      margin-bottom: 10px;
+    }
 
-.checklist-block ul {
-  list-style: none;
-  padding: 0;
-}
+    .checklist-block ul {
+      list-style: none;
+      padding: 0;
+    }
 
-.checklist-block ul li {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #c0c0c0;
-  padding-left: 24px;
-  position: relative;
-}
+    .checklist-block ul li {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #c0c0c0;
+      padding-left: 24px;
+      position: relative;
+    }
 
-.checklist-block ul li::before {
-  content: '\25A1';
-  position: absolute;
-  left: 0;
-  color: #e94560;
-}
+    .checklist-block ul li::before {
+      content: '\25A1';
+      position: absolute;
+      left: 0;
+      color: #e94560;
+    }
 
-.step-block {
-  background: rgba(15, 52, 96, 0.3);
-  border-left: 3px solid #e94560;
-  border-radius: 0 8px 8px 0;
-  padding: 16px 20px;
-  margin: 8px 0;
-}
+    .step-block {
+      background: rgba(15, 52, 96, 0.3);
+      border-left: 3px solid #e94560;
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 8px 0;
+    }
 
-.step-block h3 {
-  font-size: 17px;
-  font-weight: 700;
-  color: #e94560;
-  margin-bottom: 8px;
-}
+    .step-block h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #e94560;
+      margin-bottom: 8px;
+    }
 
-.step-block p {
-  font-size: 14px;
-  color: #a0a0a0;
-  margin-bottom: 4px;
-}
+    .step-block p {
+      font-size: 14px;
+      color: #a0a0a0;
+      margin-bottom: 4px;
+    }
 
-.note-box {
-  background: rgba(233, 69, 96, 0.1);
-  border: 1px solid rgba(233, 69, 96, 0.3);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin-top: 12px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #e94560;
-  text-align: center;
-}
+    .note-box {
+      background: rgba(233, 69, 96, 0.1);
+      border: 1px solid rgba(233, 69, 96, 0.3);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #e94560;
+      text-align: center;
+    }
 
-.label-before {
-  display: inline-block;
-  background: rgba(233, 69, 96, 0.2);
-  color: #e94560;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 4px;
-  margin-bottom: 6px;
-}
+    .label-before {
+      display: inline-block;
+      background: rgba(233, 69, 96, 0.2);
+      color: #e94560;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
 
-.label-after {
-  display: inline-block;
-  background: rgba(107, 197, 210, 0.2);
-  color: #6bc5d2;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 4px;
-  margin-bottom: 6px;
-}
+    .label-after {
+      display: inline-block;
+      background: rgba(107, 197, 210, 0.2);
+      color: #6bc5d2;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
 
-.small-text {
-  font-size: 13px;
-  color: #888;
-}
+    .small-text {
+      font-size: 13px;
+      color: #888;
+    }
 
-.final-line {
-  font-size: 20px;
-  font-weight: 700;
-  color: #e94560;
-  text-align: center;
-  margin-top: 16px;
-}
+    .final-line {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e94560;
+      text-align: center;
+      margin-top: 16px;
+    }
 
-@media (max-width: 900px) {
-  .slide {
-    padding: 50px 32px;
-  }
-  .code-compare {
-    flex-direction: column;
-  }
-}
-</style>
+    @media (max-width: 900px) {
+      .slide {
+        padding: 50px 32px;
+      }
+
+      .code-compare {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div id="progress-bar"></div>
-<div id="section-name"></div>
-<div id="slide-number"></div>
+  <div id="progress-bar"></div>
+  <div id="section-name"></div>
+  <div id="slide-number"></div>
 
-<div id="slides-container">
+  <div id="slides-container">
 
-<!-- Slide 1 -->
-<div class="slide" data-section="問題点の洗い出し">
-<h1>Before: リファクタリング前の構造</h1>
-<div class="arch-block">PlayerController (213行) ← 全てがここに集中
-  ├─ 入力処理 (player_mode 1-5)
-  ├─ 移動処理 (yoko/tate分岐)
-  ├─ AI連携 (isAI分岐)
-  ├─ スキル管理 (attackmode)
-  └─ タイマー管理 (timer)
+    <!-- Slide 0: 導入 -->
+    <div class="slide" data-section="今日伝えたいこと">
+      <h1>今日伝えたいこと</h1>
+      <p style="font-size:18px; color:#6bc5d2; margin-bottom:20px;">Unity リファクタリングを通して考える「設計」の話</p>
 
-       ↕ SendMessage（文字列呼び出し）
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">設計に正解はない</div>
+          <div class="pillar-desc">スキルレベル、チーム規模、開発対象、開発期間 ── 様々な「環境」に応じて最適解は変わる</div>
+        </div>
+      </div>
 
-AttackScript (26行) → BallScript (67行)</div>
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">設計をする上での心構え</div>
+          <div class="pillar-desc">
+            <ul class="step-list" style="margin:0; padding:0;">
+              <li>自分の中に<strong>正解を持つ</strong>こと</li>
+              <li>環境に対して常に<strong>答え合わせ</strong>をすること</li>
+              <li>正解を見つけるのではなく、<strong>正解を作っていく</strong>感覚で臨む</li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
-<div class="step">
-<p style="font-size:18px; color:#e94560; margin-top:12px;">&#10102; 1クラスに5つの責務（God Object化）</p>
-</div>
-<div class="step">
-<p style="font-size:18px; color:#e94560;">&#10103; 文字列ベースの結合（SendMessage）</p>
-</div>
-<div class="step">
-<p style="font-size:18px; color:#e94560;">&#10104; フラグ分岐の嵐（isAI, player_mode）</p>
-</div>
-</div>
+      <div class="step">
+        <div class="note-box">設計は開発の「北極星」── 迷ったときの指針となるべきもの</div>
+      </div>
+    </div>
 
-<!-- Slide 2 -->
-<div class="slide" data-section="問題点の洗い出し">
-<h1>問題 - isAI分岐</h1>
-<div class="code-compare">
-<div>
-<span class="label-before">Before: PlayerController.cs (213行)</span>
-<pre><code class="language-csharp">// Before: PlayerController.cs (213行)
+    <!-- Slide 1 -->
+    <div class="slide" data-section="問題点の洗い出し">
+      <h1>Before: リファクタリング前の構造</h1>
+      <div class="arch-block">PlayerController (213行) ← 全てがここに集中
+        ├─ 入力処理 (player_mode 1-5)
+        ├─ 移動処理 (yoko/tate分岐)
+        ├─ AI連携 (isAI分岐)
+        ├─ スキル管理 (attackmode)
+        └─ タイマー管理 (timer)
+
+        ↕ SendMessage（文字列呼び出し）
+
+        AttackScript (26行) → BallScript (67行)</div>
+
+      <div class="step">
+        <p style="font-size:18px; color:#e94560; margin-top:12px;">&#10102; 1クラスに5つの責務（God Object化）</p>
+      </div>
+      <div class="step">
+        <p style="font-size:18px; color:#e94560;">&#10103; 文字列ベースの結合（SendMessage）</p>
+      </div>
+      <div class="step">
+        <p style="font-size:18px; color:#e94560;">&#10104; フラグ分岐の嵐（isAI, player_mode）</p>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide" data-section="問題点の洗い出し">
+      <h1>問題 - 分岐の多さ</h1>
+      <div class="code-compare">
+        <div>
+          <span class="label-before">Before: PlayerController.cs (213行)</span>
+          <pre><code class="language-csharp">// Before: PlayerController.cs (213行)
 public class PlayerController : MonoBehaviour
 {
     public bool isAI;                    // ← AIかどうかのフラグ
@@ -457,10 +493,10 @@ public class PlayerController : MonoBehaviour
         else if (right) { transform.position += Vector3.right * speed * Time.deltaTime; }
     }
 }</code></pre>
-</div>
-<div>
-<span class="label-before">Before: AIScript.cs</span>
-<pre><code class="language-csharp">// Before: AIScript.cs - PlayerControllerのフィールドを直接操作
+        </div>
+        <div>
+          <span class="label-before">Before: AIScript.cs</span>
+          <pre><code class="language-csharp">// Before: AIScript.cs - PlayerControllerのフィールドを直接操作
 public class AIScript : MonoBehaviour
 {
     PlayerController script;
@@ -476,18 +512,18 @@ public class AIScript : MonoBehaviour
         }
     }
 }</code></pre>
-</div>
-</div>
-<div class="point">PlayerControllerがAIの知識を持ち、AIがPlayerControllerのフィールドを直接操作する双方向依存</div>
-</div>
+        </div>
+      </div>
+      <div class="point">PlayerControllerがAIの知識を持ち、AIがPlayerControllerのフィールドを直接操作する双方向依存</div>
+    </div>
 
-<!-- Slide 3 -->
-<div class="slide" data-section="問題点の洗い出し">
-<h1>問題 - SendMessage連鎖</h1>
+    <!-- Slide 3 -->
+    <div class="slide" data-section="問題点の洗い出し">
+      <h1>問題 - SendMessage連鎖</h1>
 
-<div class="step">
-<h2>1段目: BallScript.cs → 文字列でメソッド呼び出し</h2>
-<pre><code class="language-csharp">// BallScript.cs → 文字列でメソッド呼び出し（1段目）
+      <div class="step">
+        <h2>1段目: BallScript.cs → 文字列でメソッド呼び出し</h2>
+        <pre><code class="language-csharp">// BallScript.cs → 文字列でメソッド呼び出し（1段目）
 void OnTriggerStay(Collider col)
 {
     if (col.gameObject.tag == "Attack")
@@ -504,11 +540,11 @@ void OnTriggerEnter(Collider col)
         col.gameObject.SendMessage("Add", this.gameObject);    // 文字列！
     }
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<h2>2段目: AttackScript.cs → さらにSendMessageで連鎖</h2>
-<pre><code class="language-csharp">// AttackScript.cs → さらにSendMessageで連鎖（2段目）
+      <div class="step">
+        <h2>2段目: AttackScript.cs → さらにSendMessageで連鎖</h2>
+        <pre><code class="language-csharp">// AttackScript.cs → さらにSendMessageで連鎖（2段目）
 public void Shot(GameObject ball)        // ← どこから呼ばれる？
 {
     if (attackmode) {
@@ -521,24 +557,24 @@ public void Touch()                      // ← どこから呼ばれる？
 {
     player.SendMessage("PushAttack");    // さらに連鎖！（3段目）
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<h2>3段目: PlayerController.cs → 最終的にここに到達</h2>
-<pre><code class="language-csharp">// PlayerController.cs → 最終的にここに到達（3段目）
+      <div class="step">
+        <h2>3段目: PlayerController.cs → 最終的にここに到達</h2>
+        <pre><code class="language-csharp">// PlayerController.cs → 最終的にここに到達（3段目）
 public void PushAttack()                 // ← どこから呼ばれる？
 {
     if (isAI) {
         attack = true;
     }
 }</code></pre>
-</div>
-</div>
+      </div>
+    </div>
 
-<!-- Slide 4 -->
-<div class="slide" data-section="問題点の洗い出し">
-<h1>問題 - player_mode数値分岐</h1>
-<pre><code class="language-csharp">// Before: PlayerController.cs - マジックナンバーで分岐
+    <!-- Slide 4 -->
+    <div class="slide" data-section="問題点の洗い出し">
+      <h1>問題 - player_mode数値分岐</h1>
+      <pre><code class="language-csharp">// Before: PlayerController.cs - マジックナンバーで分岐
 public int player_mode;  // 1〜5。4は？
 
 void Update()
@@ -569,13 +605,13 @@ void Update()
         // 横移動
     }
 }</code></pre>
-<div class="point">player_mode=3は何？mode 2と3はほぼ同じコード。新しい操作を追加するたびにif文が増える</div>
-</div>
+      <div class="point">player_mode=3は何？mode 2と3はほぼ同じコード。新しい操作を追加するたびにif文が増える</div>
+    </div>
 
-<!-- Slide 5 -->
-<div class="slide" data-section="問題点の洗い出し">
-<h1>問題 - タイマーの責務混在</h1>
-<pre><code class="language-csharp">// Before: PlayerController.cs - スキルタイマーがUpdate内に混在
+    <!-- Slide 5 -->
+    <div class="slide" data-section="問題点の洗い出し">
+      <h1>問題 - タイマーの責務混在</h1>
+      <pre><code class="language-csharp">// Before: PlayerController.cs - スキルタイマーがUpdate内に混在
 void Update()
 {
     // --- 入力処理 ---
@@ -607,53 +643,53 @@ void Update()
         attackscript.attackmode = false;
     }
 }</code></pre>
-<div class="point">Update内に入力・移動・タイマー・UI制御が全て混在。attackmodeが二重管理されている</div>
-</div>
+      <div class="point">Update内に入力・移動・タイマー・UI制御が全て混在。attackmodeが二重管理されている</div>
+    </div>
 
-<!-- Slide 6 -->
-<div class="slide" data-section="リファクタリングの柱">
-<h1>リファクタリングの4つの柱</h1>
+    <!-- Slide 6 -->
+    <div class="slide" data-section="リファクタリングの柱">
+      <h1>リファクタリングの4つの柱</h1>
 
-<div class="step">
-<div class="pillar-box">
-<div class="pillar-title">1. 概念にラベルを付ける（クラス化する）</div>
-<div class="pillar-desc">暗黙的な概念を明示的なクラスにする</div>
-<div class="pillar-example">例: transform.position操作 → Mallet.Move()</div>
-</div>
-</div>
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">1. 概念にラベルを付ける（クラス化する）</div>
+          <div class="pillar-desc">暗黙的な概念を明示的なクラスにする</div>
+          <div class="pillar-example">例: transform.position操作 → Mallet.Move()</div>
+        </div>
+      </div>
 
-<div class="step">
-<div class="pillar-box">
-<div class="pillar-title">2. インターフェースに依存する</div>
-<div class="pillar-desc">具象クラスではなく抽象に依存</div>
-<div class="pillar-example">例: PlayerController直接参照 → IPlayerController</div>
-</div>
-</div>
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">2. インターフェースに依存する</div>
+          <div class="pillar-desc">具象クラスではなく抽象に依存</div>
+          <div class="pillar-example">例: PlayerController直接参照 → IPlayerController</div>
+        </div>
+      </div>
 
-<div class="step">
-<div class="pillar-box">
-<div class="pillar-title">3. 単一責任の原則を守る</div>
-<div class="pillar-desc">1クラス = 1つの変更理由</div>
-<div class="pillar-example">例: 213行の神クラス → 5つのクラスに分離</div>
-</div>
-</div>
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">3. 単一責任の原則を守る</div>
+          <div class="pillar-desc">1クラス = 1つの変更理由</div>
+          <div class="pillar-example">例: 213行の神クラス → 5つのクラスに分離</div>
+        </div>
+      </div>
 
-<div class="step">
-<div class="pillar-box">
-<div class="pillar-title">4. 共通機能はできるだけひとつにまとめる</div>
-<div class="pillar-desc">DRY原則</div>
-<div class="pillar-example">例: Player/AI別々の移動処理 → Mallet.Move()で統一</div>
-</div>
-</div>
-</div>
+      <div class="step">
+        <div class="pillar-box">
+          <div class="pillar-title">4. 共通機能はできるだけひとつにまとめる</div>
+          <div class="pillar-desc">DRY原則</div>
+          <div class="pillar-example">例: Player/AI別々の移動処理 → Mallet.Move()で統一</div>
+        </div>
+      </div>
+    </div>
 
-<!-- Slide 7 -->
-<div class="slide" data-section="リファクタリングの柱">
-<h1>概念のラベル付け - 具体例</h1>
+    <!-- Slide 7 -->
+    <div class="slide" data-section="リファクタリングの柱">
+      <h1>概念のラベル付け - 具体例</h1>
 
-<div class="step">
-<span class="label-before">Before: 暗黙的な「マレット移動」</span>
-<pre><code class="language-csharp">// Before: 暗黙的な「マレット移動」
+      <div class="step">
+        <span class="label-before">Before: 暗黙的な「マレット移動」</span>
+        <pre><code class="language-csharp">// Before: 暗黙的な「マレット移動」
 void Update()
 {
     if (left) {
@@ -667,11 +703,11 @@ void Update()
     if (transform.position.x &lt;= 1.8f)
         transform.position = new Vector3(1.8f, transform.position.y, transform.position.z);
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<span class="label-after">After: 「マレット」という概念をクラス化</span>
-<pre><code class="language-csharp">// After: 「マレット」という概念をクラス化
+      <div class="step">
+        <span class="label-after">After: 「マレット」という概念をクラス化</span>
+        <pre><code class="language-csharp">// After: 「マレット」という概念をクラス化
 public interface IMallet
 {
     float Speed { get; }
@@ -697,51 +733,51 @@ public class Mallet : MonoBehaviour, IMallet
 
 // 呼び出し側（PlayerでもAIでも同じ）
 _currentMallet.Move(power);  // ← ドメイン用語で語れる</code></pre>
-</div>
-</div>
+      </div>
+    </div>
 
-<!-- Slide 8 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>After: 全体像</h1>
-<div class="arch-block">Player (27行) ─── 統合概念
-  ├─ IPlayerController ← 操作者の抽象化
-  │   ├─ PlayerController (75行) ← キーボード入力のみ
-  │   └─ AiPlayer (157行)        ← AI判断のみ
-  └─ IMallet ← 操作対象の抽象化
-      └─ Mallet (48行) ← 移動処理
+    <!-- Slide 8 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>After: 全体像</h1>
+      <div class="arch-block">Player (27行) ─── 統合概念
+        ├─ IPlayerController ← 操作者の抽象化
+        │ ├─ PlayerController (75行) ← キーボード入力のみ
+        │ └─ AiPlayer (157行) ← AI判断のみ
+        └─ IMallet ← 操作対象の抽象化
+        └─ Mallet (48行) ← 移動処理
 
-AttackSkill (87行) ← スキル発動・管理
-  └─ AttackCooldownTimer (40行) ← Pure C#タイマー
+        AttackSkill (87行) ← スキル発動・管理
+        └─ AttackCooldownTimer (40行) ← Pure C#タイマー
 
-AiBallDetector (30行) ← AI用ボール検知
-Ball (26行) ← ボール</div>
+        AiBallDetector (30行) ← AI用ボール検知
+        Ball (26行) ← ボール</div>
 
-<div class="stats-grid">
-<div class="stats-row stats-header">
-<span>指標</span><span>Before</span><span>After</span><span>改善</span>
-</div>
-<div class="stats-row step">
-<span>PlayerController</span><span>213行</span><span>75行</span><span class="improve">-65%</span>
-</div>
-<div class="stats-row step">
-<span>SendMessage</span><span>9箇所</span><span>0箇所</span><span class="improve">-100%</span>
-</div>
-<div class="stats-row step">
-<span>isAI分岐</span><span>散在</span><span>0</span><span class="improve">完全排除</span>
-</div>
-<div class="stats-row step">
-<span>player_mode分岐</span><span>4種</span><span>0</span><span class="improve">完全排除</span>
-</div>
-<div class="stats-row step">
-<span>インターフェース</span><span>0</span><span>2</span><span class="improve">新規導入</span>
-</div>
-</div>
-</div>
+      <div class="stats-grid">
+        <div class="stats-row stats-header">
+          <span>指標</span><span>Before</span><span>After</span><span>改善</span>
+        </div>
+        <div class="stats-row step">
+          <span>PlayerController</span><span>213行</span><span>75行</span><span class="improve">-65%</span>
+        </div>
+        <div class="stats-row step">
+          <span>SendMessage</span><span>9箇所</span><span>0箇所</span><span class="improve">-100%</span>
+        </div>
+        <div class="stats-row step">
+          <span>isAI分岐</span><span>散在</span><span>0</span><span class="improve">完全排除</span>
+        </div>
+        <div class="stats-row step">
+          <span>player_mode分岐</span><span>4種</span><span>0</span><span class="improve">完全排除</span>
+        </div>
+        <div class="stats-row step">
+          <span>インターフェース</span><span>0</span><span>2</span><span class="improve">新規導入</span>
+        </div>
+      </div>
+    </div>
 
-<!-- Slide 9 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>IPlayerControllerによるAI/Player分離</h1>
-<pre><code class="language-csharp">// After: インターフェースで「操作者」を抽象化
+    <!-- Slide 9 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>IPlayerControllerによるAI/Player分離</h1>
+      <pre><code class="language-csharp">// After: インターフェースで「操作者」を抽象化
 public interface IPlayerController
 {
     void SetMallet(IMallet mallet);
@@ -787,13 +823,13 @@ public class PlayerController : MonoBehaviour, IPlayerController
         await _attackSkill.AttackAsync();
     }
 }</code></pre>
-<div class="point">isAI分岐は完全に消えた。PlayerControllerはキーボード入力だけに集中。75行</div>
-</div>
+      <div class="point">isAI分岐は完全に消えた。PlayerControllerはキーボード入力だけに集中。75行</div>
+    </div>
 
-<!-- Slide 10 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>AiPlayer - AI専用クラス</h1>
-<pre><code class="language-csharp">// After: AiPlayer.cs (157行) - AI判断のみ
+    <!-- Slide 10 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>AiPlayer - AI専用クラス</h1>
+      <pre><code class="language-csharp">// After: AiPlayer.cs (157行) - AI判断のみ
 public class AiPlayer : MonoBehaviour, IPlayerController
 {
     [SerializeField] private AttackSkill _attackSkill;
@@ -834,16 +870,16 @@ public class AiPlayer : MonoBehaviour, IPlayerController
         }
     }
 }</code></pre>
-<div class="point">AiPlayerもIPlayerControllerを実装。同じIMalletを操作し、同じAttackSkillを使う</div>
-</div>
+      <div class="point">AiPlayerもIPlayerControllerを実装。同じIMalletを操作し、同じAttackSkillを使う</div>
+    </div>
 
-<!-- Slide 11 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>Playerクラスによる統合</h1>
+    <!-- Slide 11 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>Playerクラスによる統合</h1>
 
-<div class="step">
-<span class="label-after">After: Player.cs (27行)</span>
-<pre><code class="language-csharp">// After: Player.cs (27行) - ControllerとMalletを結びつける統合概念
+      <div class="step">
+        <span class="label-after">After: Player.cs (27行)</span>
+        <pre><code class="language-csharp">// After: Player.cs (27行) - ControllerとMalletを結びつける統合概念
 public class Player : MonoBehaviour
 {
     [SerializeField] private GameObject _malletObject;
@@ -859,32 +895,34 @@ public class Player : MonoBehaviour
         _currentController.SetMallet(_mallet);  // DI（依存性注入）
     }
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<div class="arch-block" style="background: rgba(107,197,210,0.1); border: 1px solid rgba(107,197,210,0.3); border-radius: 8px;">Unityエディタでの切り替え:
-  _controllerObject に PlayerController をアサイン → プレイヤー操作
-  _controllerObject に AiPlayer をアサイン       → AI操作
-  → コード変更なしで切り替え可能</div>
-</div>
-</div>
+      <div class="step">
+        <div class="arch-block"
+          style="background: rgba(107,197,210,0.1); border: 1px solid rgba(107,197,210,0.3); border-radius: 8px;">
+          Unityエディタでの切り替え:
+          _controllerObject に PlayerController をアサイン → プレイヤー操作
+          _controllerObject に AiPlayer をアサイン → AI操作
+          → コード変更なしで切り替え可能</div>
+      </div>
+    </div>
 
-<!-- Slide 12 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>SendMessage排除 → 型安全な参照</h1>
+    <!-- Slide 12 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>SendMessage排除 → 型安全な参照</h1>
 
-<div class="step">
-<span class="label-before">Before: SendMessage連鎖</span>
-<pre><code class="language-csharp">// Before: SendMessage連鎖
+      <div class="step">
+        <span class="label-before">Before: SendMessage連鎖</span>
+        <pre><code class="language-csharp">// Before: SendMessage連鎖
 col.gameObject.SendMessage("Shot", this.gameObject);  // 文字列
 col.gameObject.SendMessage("Touch");                   // 文字列
 player.SendMessage("PushAttack");                      // 文字列
 col.gameObject.SendMessage("Add", this.gameObject);    // 文字列</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<span class="label-after">After: 直接参照（型安全）</span>
-<pre><code class="language-csharp">// After: AiBallDetector.cs → AiPlayerへの直接参照
+      <div class="step">
+        <span class="label-after">After: 直接参照（型安全）</span>
+        <pre><code class="language-csharp">// After: AiBallDetector.cs → AiPlayerへの直接参照
 [SerializeField] private AiPlayer _aiPlayer;
 
 private void OnTriggerEnter(Collider col)
@@ -898,24 +936,24 @@ private void OnTriggerExit(Collider col)
     if (col.gameObject.CompareTag("Ball"))
         _aiPlayer.RemoveBall(col.gameObject);  // 型安全
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<span class="label-after">After: イベント駆動</span>
-<pre><code class="language-csharp">// After: イベント駆動
+      <div class="step">
+        <span class="label-after">After: イベント駆動</span>
+        <pre><code class="language-csharp">// After: イベント駆動
 // AttackCooldownTimer.cs
 public event Action OnReadyEvent;
 OnReadyEvent?.Invoke();  // 型安全なイベント
 
 // AttackSkill.cs
 _attackCooldownTimer.OnReadyEvent += HandleTimerReady;</code></pre>
-</div>
-</div>
+      </div>
+    </div>
 
-<!-- Slide 13 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>スキルシステムの再設計</h1>
-<pre><code class="language-csharp">// After: AttackSkill.cs (87行) - スキルの全責務がここに
+    <!-- Slide 13 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>スキルシステムの再設計</h1>
+      <pre><code class="language-csharp">// After: AttackSkill.cs (87行) - スキルの全責務がここに
 public class AttackSkill : MonoBehaviour
 {
     [SerializeField] private float _attackDuration = 0.5f;
@@ -958,16 +996,16 @@ public class AttackSkill : MonoBehaviour
         ball_rb.linearVelocity = v * _attackPower;
     }
 }</code></pre>
-<div class="point">発動・タイマー・エフェクト・ボール加速が全てAttackSkillに集約。async/awaitで時間処理も直感的</div>
-</div>
+      <div class="point">発動・タイマー・エフェクト・ボール加速が全てAttackSkillに集約。async/awaitで時間処理も直感的</div>
+    </div>
 
-<!-- Slide 14 -->
-<div class="slide" data-section="リファクタリング後の構造">
-<h1>Pure C#タイマー</h1>
+    <!-- Slide 14 -->
+    <div class="slide" data-section="リファクタリング後の構造">
+      <h1>Pure C#タイマー</h1>
 
-<div class="step">
-<span class="label-after">AttackCooldownTimer.cs (40行) - MonoBehaviourに非依存</span>
-<pre><code class="language-csharp">// After: AttackCooldownTimer.cs (40行) - MonoBehaviourに非依存
+      <div class="step">
+        <span class="label-after">AttackCooldownTimer.cs (40行) - MonoBehaviourに非依存</span>
+        <pre><code class="language-csharp">// After: AttackCooldownTimer.cs (40行) - MonoBehaviourに非依存
 public class AttackCooldownTimer
 {
     public event Action OnReadyEvent;
@@ -997,11 +1035,11 @@ public class AttackCooldownTimer
         }
     }
 }</code></pre>
-</div>
+      </div>
 
-<div class="step">
-<span class="label-after">テストコード例（Unityエディタ不要で実行可能）</span>
-<pre><code class="language-csharp">// テストコード例（Unityエディタ不要で実行可能）
+      <div class="step">
+        <span class="label-after">テストコード例（Unityエディタ不要で実行可能）</span>
+        <pre><code class="language-csharp">// テストコード例（Unityエディタ不要で実行可能）
 var timer = new AttackCooldownTimer();
 bool eventFired = false;
 timer.OnReadyEvent += () => eventFired = true;
@@ -1010,212 +1048,213 @@ timer.Reset();
 timer.Update(5.1f);  // 一瞬でテスト完了
 
 Assert.IsTrue(eventFired);</code></pre>
-</div>
-</div>
+      </div>
+    </div>
 
-<!-- Slide 15 -->
-<div class="slide" data-section="実践的な手順">
-<h1>リファクタリングの進め方</h1>
+    <!-- Slide 15 -->
+    <div class="slide" data-section="実践的な手順">
+      <h1>リファクタリングの進め方</h1>
 
-<div class="step">
-<div class="step-block">
-<h3>Step 1: 問題点の洗い出し</h3>
-<p>→ このクラスの変更理由はいくつある？</p>
-<p>→ isXXXフラグで分岐していないか？</p>
-<p>→ SendMessageを使っていないか？</p>
-</div>
-</div>
+      <div class="step">
+        <div class="step-block">
+          <h3>Step 1: 問題点の洗い出し</h3>
+          <p>→ このクラスの変更理由はいくつある？</p>
+          <p>→ isXXXフラグで分岐していないか？</p>
+          <p>→ SendMessageを使っていないか？</p>
+        </div>
+      </div>
 
-<div class="step">
-<div class="step-block">
-<h3>Step 2: 概念を見つけてラベルを付ける</h3>
-<p>→ 「暗黙的に存在する概念」を見つける</p>
-<p>→ transform.position操作 → 「マレット」という概念</p>
-<p>→ left/rightフラグ → 「操作者」という概念</p>
-</div>
-</div>
+      <div class="step">
+        <div class="step-block">
+          <h3>Step 2: 概念を見つけてラベルを付ける</h3>
+          <p>→ 「暗黙的に存在する概念」を見つける</p>
+          <p>→ transform.position操作 → 「マレット」という概念</p>
+          <p>→ left/rightフラグ → 「操作者」という概念</p>
+        </div>
+      </div>
 
-<div class="step">
-<div class="step-block">
-<h3>Step 3: インターフェースを先に定義する</h3>
-<p>→ 「何をするか」だけを定義</p>
-<p>→ 「どうやるか」は後で決める</p>
-</div>
-</div>
+      <div class="step">
+        <div class="step-block">
+          <h3>Step 3: インターフェースを先に定義する</h3>
+          <p>→ 「何をするか」だけを定義</p>
+          <p>→ 「どうやるか」は後で決める</p>
+        </div>
+      </div>
 
-<div class="step">
-<div class="step-block">
-<h3>Step 4: 段階的に分離する</h3>
-<p>→ 一気にやらない、1クラスずつ</p>
-<p>→ コミットも小刻みに</p>
-</div>
-</div>
+      <div class="step">
+        <div class="step-block">
+          <h3>Step 4: 段階的に分離する</h3>
+          <p>→ 一気にやらない、1クラスずつ</p>
+          <p>→ コミットも小刻みに</p>
+        </div>
+      </div>
 
-<div class="step">
-<div class="note-box">注意: 「動くコードを動くコードに変える」<br>→ 新機能追加とリファクタリングは分ける</div>
-</div>
-</div>
+      <div class="step">
+        <div class="note-box">注意: 「動くコードを動くコードに変える」<br>→ 新機能追加とリファクタリングは分ける</div>
+      </div>
+    </div>
 
-<!-- Slide 16 -->
-<div class="slide" data-section="実践的な手順">
-<h1>チェックリスト</h1>
+    <!-- Slide 16 -->
+    <div class="slide" data-section="実践的な手順">
+      <h1>チェックリスト</h1>
 
-<div class="step">
-<div class="checklist-block">
-<h3>クラス設計</h3>
-<ul>
-<li>このクラスの変更理由は1つだけか？</li>
-<li>クラス名で責務が説明できるか？</li>
-<li>800行を超えていないか？</li>
-</ul>
-</div>
-</div>
+      <div class="step">
+        <div class="checklist-block">
+          <h3>クラス設計</h3>
+          <ul>
+            <li>このクラスの変更理由は1つだけか？</li>
+            <li>クラス名で責務が説明できるか？</li>
+            <li>800行を超えていないか？</li>
+          </ul>
+        </div>
+      </div>
 
-<div class="step">
-<div class="checklist-block">
-<h3>依存関係</h3>
-<ul>
-<li>isXXXフラグで分岐していないか？</li>
-<li>マジックナンバーで分岐していないか？</li>
-<li>SendMessageを使っていないか？</li>
-<li>publicフィールドを外部から直接操作されていないか？</li>
-</ul>
-</div>
-</div>
+      <div class="step">
+        <div class="checklist-block">
+          <h3>依存関係</h3>
+          <ul>
+            <li>isXXXフラグで分岐していないか？</li>
+            <li>マジックナンバーで分岐していないか？</li>
+            <li>SendMessageを使っていないか？</li>
+            <li>publicフィールドを外部から直接操作されていないか？</li>
+          </ul>
+        </div>
+      </div>
 
-<div class="step">
-<div class="checklist-block">
-<h3>共通化</h3>
-<ul>
-<li>同じ処理を複数箇所に書いていないか？</li>
-<li>インターフェースで共通化できないか？</li>
-</ul>
-</div>
-</div>
+      <div class="step">
+        <div class="checklist-block">
+          <h3>共通化</h3>
+          <ul>
+            <li>同じ処理を複数箇所に書いていないか？</li>
+            <li>インターフェースで共通化できないか？</li>
+          </ul>
+        </div>
+      </div>
 
-<div class="step">
-<div class="checklist-block">
-<h3>テスタビリティ</h3>
-<ul>
-<li>MonoBehaviourに依存しない部分をPure C#にできないか？</li>
-</ul>
-</div>
-</div>
+      <div class="step">
+        <div class="checklist-block">
+          <h3>テスタビリティ</h3>
+          <ul>
+            <li>MonoBehaviourに依存しない部分をPure C#にできないか？</li>
+          </ul>
+        </div>
+      </div>
 
-<div class="step">
-<div class="final-line">1つでも該当したら → リファクタリングのサイン</div>
-</div>
-</div>
+      <div class="step">
+        <div class="final-line">1つでも該当したら → リファクタリングのサイン</div>
+      </div>
+    </div>
 
-</div><!-- /slides-container -->
+  </div><!-- /slides-container -->
 
-<script>
-(function() {
-  const slides = document.querySelectorAll('.slide');
-  const totalSlides = slides.length;
-  let currentSlide = 0;
-  let currentStep = 0;
+  <script>
+    (function () {
+      const slides = document.querySelectorAll('.slide');
+      const totalSlides = slides.length;
+      let currentSlide = 0;
+      let currentStep = 0;
 
-  function getSteps(slideIndex) {
-    return slides[slideIndex].querySelectorAll('.step');
-  }
-
-  function updateUI() {
-    slides.forEach(function(s, i) {
-      s.classList.toggle('active', i === currentSlide);
-    });
-
-    const section = slides[currentSlide].getAttribute('data-section') || '';
-    document.getElementById('section-name').textContent = section;
-    document.getElementById('slide-number').textContent = (currentSlide + 1) + ' / ' + totalSlides;
-
-    const progress = ((currentSlide + 1) / totalSlides) * 100;
-    document.getElementById('progress-bar').style.width = progress + '%';
-
-    slides[currentSlide].querySelectorAll('pre code:not(.hljs)').forEach(function(block) {
-      hljs.highlightElement(block);
-    });
-  }
-
-  function showStepsUpTo(slideIndex, stepIndex) {
-    var steps = getSteps(slideIndex);
-    steps.forEach(function(el, i) {
-      el.classList.toggle('visible', i <= stepIndex);
-    });
-  }
-
-  function resetSteps(slideIndex) {
-    var steps = getSteps(slideIndex);
-    steps.forEach(function(el) {
-      el.classList.remove('visible');
-    });
-  }
-
-  function goToSlide(index) {
-    if (index < 0 || index >= totalSlides) return;
-    currentSlide = index;
-    var steps = getSteps(currentSlide);
-    if (steps.length > 0) {
-      currentStep = -1;
-      resetSteps(currentSlide);
-    } else {
-      currentStep = 0;
-    }
-    updateUI();
-  }
-
-  function nextAction() {
-    var steps = getSteps(currentSlide);
-    if (steps.length > 0 && currentStep < steps.length - 1) {
-      currentStep++;
-      showStepsUpTo(currentSlide, currentStep);
-    } else {
-      if (currentSlide < totalSlides - 1) {
-        goToSlide(currentSlide + 1);
+      function getSteps(slideIndex) {
+        return slides[slideIndex].querySelectorAll('.step');
       }
-    }
-  }
 
-  function prevAction() {
-    var steps = getSteps(currentSlide);
-    if (steps.length > 0 && currentStep >= 0) {
-      currentStep--;
-      if (currentStep >= 0) {
-        showStepsUpTo(currentSlide, currentStep);
-      } else {
-        resetSteps(currentSlide);
-      }
-    } else if (currentSlide > 0) {
-      currentSlide--;
-      updateUI();
-      var prevSteps = getSteps(currentSlide);
-      if (prevSteps.length > 0) {
-        currentStep = prevSteps.length - 1;
-        showStepsUpTo(currentSlide, currentStep);
-      } else {
-        currentStep = 0;
-      }
-    }
-  }
+      function updateUI() {
+        slides.forEach(function (s, i) {
+          s.classList.toggle('active', i === currentSlide);
+        });
 
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      e.preventDefault();
-      nextAction();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      prevAction();
-    } else if (e.key === 'f' || e.key === 'F') {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen();
-      } else {
-        document.exitFullscreen();
-      }
-    }
-  });
+        const section = slides[currentSlide].getAttribute('data-section') || '';
+        document.getElementById('section-name').textContent = section;
+        document.getElementById('slide-number').textContent = (currentSlide + 1) + ' / ' + totalSlides;
 
-  goToSlide(0);
-})();
-</script>
+        const progress = ((currentSlide + 1) / totalSlides) * 100;
+        document.getElementById('progress-bar').style.width = progress + '%';
+
+        slides[currentSlide].querySelectorAll('pre code:not(.hljs)').forEach(function (block) {
+          hljs.highlightElement(block);
+        });
+      }
+
+      function showStepsUpTo(slideIndex, stepIndex) {
+        var steps = getSteps(slideIndex);
+        steps.forEach(function (el, i) {
+          el.classList.toggle('visible', i <= stepIndex);
+        });
+      }
+
+      function resetSteps(slideIndex) {
+        var steps = getSteps(slideIndex);
+        steps.forEach(function (el) {
+          el.classList.remove('visible');
+        });
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        currentSlide = index;
+        var steps = getSteps(currentSlide);
+        if (steps.length > 0) {
+          currentStep = -1;
+          resetSteps(currentSlide);
+        } else {
+          currentStep = 0;
+        }
+        updateUI();
+      }
+
+      function nextAction() {
+        var steps = getSteps(currentSlide);
+        if (steps.length > 0 && currentStep < steps.length - 1) {
+          currentStep++;
+          showStepsUpTo(currentSlide, currentStep);
+        } else {
+          if (currentSlide < totalSlides - 1) {
+            goToSlide(currentSlide + 1);
+          }
+        }
+      }
+
+      function prevAction() {
+        var steps = getSteps(currentSlide);
+        if (steps.length > 0 && currentStep >= 0) {
+          currentStep--;
+          if (currentStep >= 0) {
+            showStepsUpTo(currentSlide, currentStep);
+          } else {
+            resetSteps(currentSlide);
+          }
+        } else if (currentSlide > 0) {
+          currentSlide--;
+          updateUI();
+          var prevSteps = getSteps(currentSlide);
+          if (prevSteps.length > 0) {
+            currentStep = prevSteps.length - 1;
+            showStepsUpTo(currentSlide, currentStep);
+          } else {
+            currentStep = 0;
+          }
+        }
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          nextAction();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevAction();
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        }
+      });
+
+      goToSlide(0);
+    })();
+  </script>
 </body>
+
 </html>
