@@ -379,6 +379,84 @@
       margin-top: 16px;
     }
 
+    .top-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .kv-placeholder {
+      width: 70%;
+      max-width: 640px;
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      border: 2px dashed rgba(233, 69, 96, 0.4);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 15px;
+      background: rgba(15, 52, 96, 0.2);
+    }
+
+    .profile-layout {
+      display: flex;
+      gap: 48px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .profile-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-role {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e94560;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .profile-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .profile-name-en {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 20px;
+    }
+
+    .profile-bio {
+      font-size: 15px;
+      line-height: 1.9;
+      color: #b0b0b0;
+    }
+
+    .profile-photo {
+      width: 240px;
+      height: 240px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .profile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     @media (max-width: 900px) {
       .slide {
         padding: 50px 32px;
@@ -386,6 +464,15 @@
 
       .code-compare {
         flex-direction: column;
+      }
+
+      .profile-layout {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .kv-placeholder {
+        width: 90%;
       }
     }
   </style>
@@ -399,7 +486,30 @@
 
   <div id="slides-container">
 
-    <!-- Slide 0: 導入 -->
+    <!-- Slide: TOP -->
+    <div class="slide" data-section="">
+      <div class="top-title">仕事で使えるUnity勉強会</div>
+      <img src="./images/key-visual.png" />
+    </div>
+
+    <!-- Slide: プロフィール -->
+    <div class="slide" data-section="自己紹介">
+      <h1>Speaker</h1>
+      <div class="profile-layout">
+        <div class="profile-text">
+          <div class="profile-role">CTO</div>
+          <div class="profile-name">比留間 和也</div>
+          <div class="profile-name-en">Kazuya Hiruma</div>
+          <p class="profile-bio">面白法人カヤックでWebエンジニアのリーダーを務めたのち3DCGおよびVRの魅力にハマり、その後コロプラの仮想現実チームに転籍。VRゲーム「Nyoro The Snake
+            &amp; Seven Islands」開発のリードエンジニアを務め、多数のVRゲーム開発を経験。MESONに入社後、XRエンジニアとして活動したのち、CTOに就任。</p>
+        </div>
+        <div class="profile-photo">
+          <img src="./images/nyanko-me.png" alt="比留間 和也" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide: 導入 -->
     <div class="slide" data-section="今日伝えたいこと">
       <h1>今日伝えたいこと</h1>
       <p style="font-size:18px; color:#6bc5d2; margin-bottom:20px;">Unity リファクタリングを通して考える「設計」の話</p>
