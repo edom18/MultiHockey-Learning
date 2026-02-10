@@ -1213,8 +1213,8 @@ Assert.IsTrue(eventFired);</code></pre>
           <h3>クラス設計</h3>
           <ul>
             <li>このクラスの変更理由は1つだけか？</li>
-            <li>クラス名で責務が説明できるか？</li>
-            <li>800行を超えていないか？</li>
+            <li>クラス名で責務が説明できるか？（概念を適切に表しているか）</li>
+            <li>500行を超えていないか？（行数は大体の目安）</li>
           </ul>
         </div>
       </div>
@@ -1225,7 +1225,7 @@ Assert.IsTrue(eventFired);</code></pre>
           <ul>
             <li>isXXXフラグで分岐していないか？</li>
             <li>マジックナンバーで分岐していないか？</li>
-            <li>SendMessageを使っていないか？</li>
+            <li>文字列をむやみに使っていないか？</li>
             <li>publicフィールドを外部から直接操作されていないか？</li>
           </ul>
         </div>
@@ -1237,6 +1237,7 @@ Assert.IsTrue(eventFired);</code></pre>
           <ul>
             <li>同じ処理を複数箇所に書いていないか？</li>
             <li>インターフェースで共通化できないか？</li>
+            <li>インターフェース名は概念でラベリングされているか</li>
           </ul>
         </div>
       </div>
