@@ -8,6 +8,15 @@
 
 実際に動作するUnityのホッケーゲームを題材に、既存のコードをリファクタリングしながら、オブジェクト指向設計の原則やデザインパターンについて実践的に学ぶことを目的としています。
 
+> [!NOTE]
+> **【リファクタリングサンプルについて】**
+> 
+> この課題の実際のリファクタリングのサンプルを別ブランチで用意しました。設計方針に悩んだ場合はこちらを参考にしてください。
+> - [リファクタリングサンプルブランチ](https://github.com/edom18/MultiHockey-Learning/tree/refactoring/edom18/input-feature)
+> 
+> また、このブランチにはリファクタリングの方針について考えたことのメモに加え、[勉強会で発表した資料](https://github.com/edom18/MultiHockey-Learning/tree/refactoring/edom18/input-feature/Refactoring/index.html])も含まれています。合わせて参照ください。
+
+
 ## 学習の進め方
 
 1. 現在のコードを読み、問題点を把握する
