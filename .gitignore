@@ -49,7 +49,6 @@ Thumbs.db
 # ============ #
 # Build   #
 # ============ #
-*.html
 *.unity3d
 *.app
 *.apk
